@@ -1,0 +1,130 @@
+"""后台鼠标：用窗口消息投递鼠标事件，不需要窗口在前台。
+
+说明：
+- 点击前先投递 `WM_ACTIVATE(WA_ACTIVE)`，再移动并按下/抬起，兼容依赖激活状态的游戏窗口。
+- 滚轮前会用 `SetCursorPos` 把系统指针移到目标位置，因为不少程序按系统光标位置决定滚轮作用对象。
+- 部分独占全屏或 Raw Input 程序仍可能忽略投递的鼠标消息。
+"""
+
+import time
+from typing import override
+
+import pywintypes
+import win32api
+import win32gui
+
+from ._motion import position, steps
+from .backend import BaseMouse, MouseButton
+
+WM_ACTIVATE = 0x0006
+WM_MOUSEMOVE = 0x0200
+WM_LBUTTONDOWN = 0x0201
+WM_LBUTTONUP = 0x0202
+WM_RBUTTONDOWN = 0x0204
+WM_RBUTTONUP = 0x0205
+WM_MBUTTONDOWN = 0x0207
+WM_MBUTTONUP = 0x0208
+WM_MOUSEWHEEL = 0x020A
+
+WA_ACTIVE = 1
+
+MK_LBUTTON = 0x0001
+MK_RBUTTON = 0x0002
+MK_MBUTTON = 0x0010
+
+# `WM_MOUSEMOVE` 与按键消息之间留一点间隔，让目标先处理移动消息
+MOVE_SETTLE = 0.1
+
+WHEEL_DELTA = 120
+
+_DOWN = {"left": WM_LBUTTONDOWN, "middle": WM_MBUTTONDOWN, "right": WM_RBUTTONDOWN}
+_UP = {"left": WM_LBUTTONUP, "middle": WM_MBUTTONUP, "right": WM_RBUTTONUP}
+_FLAGS = {"left": MK_LBUTTON, "middle": MK_MBUTTON, "right": MK_RBUTTON}
+
+
+class PostMessageMouse(BaseMouse):
+    """绑定到一个窗口句柄的鼠标事件投递器。"""
+
+    def __init__(self, hwnd: int) -> None:
+        super().__init__(hwnd)
+        self._button: MouseButton | None = None
+
+    @override
+    def _mouse_down(self, x: float, y: float, button: MouseButton = "left") -> None:
+        self._activate()
+        self._hover(x, y)
+        time.sleep(MOVE_SETTLE)
+        self._button = button
+
+        self._post(_DOWN[button], _FLAGS[button], self._client_lparam(x, y))
+
+    @override
+    def _mouse_up(self, x: float, y: float, button: MouseButton = "left") -> None:
+        self._post(_UP[button], 0, self._client_lparam(x, y))
+        self._button = None
+
+    @override
+    def _move_to(self, x: float, y: float, duration: float) -> None:
+        self._move(self._client(*position()), self._client(x, y), duration)
+
+    @override
+    def _scroll(self, x: float, y: float, count: int) -> None:
+        if count == 0:
+            return
+
+        self._activate()
+        self._cursor_to(x, y)
+        self._hover(x, y)
+        time.sleep(MOVE_SETTLE)
+
+        # 正数向下，与滚轮增量的方向相反
+        delta = (-WHEEL_DELTA * count) & 0xFFFF
+
+        self._post(WM_MOUSEWHEEL, delta << 16, _lparam(x, y))
+
+    def _cursor_to(self, x: float, y: float) -> None:
+        """把系统光标移到屏幕坐标：游戏通常按系统光标位置处理滚轮。"""
+        try:
+            win32api.SetCursorPos((round(x), round(y)))
+        except pywintypes.error as error:
+            raise RuntimeError(f"无法把鼠标移到 ({round(x)}, {round(y)})：{error.strerror or error}") from error
+
+    @override
+    def _drag(self, from_x: float, from_y: float, to_x: float, to_y: float, duration: float) -> None:
+        self._move(self._client(from_x, from_y), self._client(to_x, to_y), duration)
+
+    def _move(self, start: tuple[int, int], end: tuple[int, int], duration: float) -> None:
+        """按 `duration` 从起点逐步移到终点，拖动时带上按住的按键。"""
+        for px, py in steps(start, end, duration):
+            self._post(WM_MOUSEMOVE, self._flags(), _lparam(px, py))
+
+    def _hover(self, x: float, y: float) -> None:
+        """先投递一次移动，让依赖悬停状态的消息处理更自然。"""
+        self._post(WM_MOUSEMOVE, self._flags(), self._client_lparam(x, y))
+
+    def _activate(self) -> None:
+        """让窗口认为自己处于激活状态，否则不少游戏会忽略后台鼠标消息。"""
+        self._post(WM_ACTIVATE, WA_ACTIVE, 0)
+
+    def _flags(self) -> int:
+        return 0 if self._button is None else _FLAGS[self._button]
+
+    def _client(self, x: float, y: float) -> tuple[int, int]:
+        try:
+            return win32gui.ScreenToClient(self.hwnd, (round(x), round(y)))
+        except pywintypes.error as error:
+            raise RuntimeError(f"无法换算窗口 {self.hwnd} 的客户区坐标：{error.strerror or error}") from error
+
+    def _client_lparam(self, x: float, y: float) -> int:
+        return _lparam(*self._client(x, y))
+
+    def _post(self, message: int, wparam: int, lparam: int) -> None:
+        try:
+            win32api.PostMessage(self.hwnd, message, wparam, lparam)
+        except pywintypes.error as error:
+            raise RuntimeError(f"无法向窗口 {self.hwnd} 投递鼠标消息：{error.strerror or error}") from error
+
+
+def _lparam(x: float, y: float) -> int:
+    """把坐标打包成 lParam（低 16 位 x，高 16 位 y，允许负数）。"""
+    return (round(x) & 0xFFFF) | ((round(y) & 0xFFFF) << 16)

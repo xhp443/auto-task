@@ -1,0 +1,18 @@
+{
+  "$schema": "vscode://schemas/settings/user",
+
+  "editor.fontFamily": "var(--font-mono)",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 13,
+  "editor.fontWeight": "bold",
+
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true,
+  "editor.lineNumbersMinChars": 3,
+
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "always",
+    "source.organizeImports": "always"
+  }
+}

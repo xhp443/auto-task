@@ -1,0 +1,30 @@
+{
+  "files.eol": "\n",
+  "files.associations": {
+    "*.css": "tailwindcss",
+    "*.toml": "ini"
+  },
+  "files.autoSave": "onFocusChange",
+  "eslint.format.enable": true,
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.organizeImports": "never"
+  },
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "json.schemaDownload.trustedDomains": {
+    "https://ui.shadcn.com": true
+  },
+  "npm.exclude": ["**/.venv/**", "**/node_modules/**", "**/src-tauri/**"],
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportImplicitOverride": "warning"
+  },
+  "[python]": {
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "always",
+      "source.organizeImports": "always"
+    }
+  }
+}

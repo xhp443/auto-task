@@ -1,0 +1,16 @@
+@reference '../../globals.css';
+
+.monaco-editor,
+.monaco-editor .overflow-guard {
+  border-radius: inherit;
+}
+
+.monaco-editor {
+  .sticky-line-number-inner {
+    width: 41px !important;
+  }
+}
+
+.markdown-hover p:not(:first-child) {
+  padding-top: 8px;
+}
