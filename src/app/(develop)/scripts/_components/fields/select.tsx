@@ -1,31 +1,30 @@
 'use client'
 
-import type { FieldMapping } from '.'
+import type { FieldProps } from './types'
+
+import { useController } from 'react-hook-form'
 
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { SelectContent, SelectGroup, SelectItem, Select as SelectPrimitive, SelectTrigger, SelectValue } from '@/components/ui/select'
 
-export function Select({ controllerProps, field }: React.ComponentProps<FieldMapping['select']>) {
+export function Select({ field }: FieldProps<'select'>) {
+  const control = useController({ name: field.key })
+
   return (
-    <Field data-invalid={controllerProps.fieldState.invalid}>
-      <FieldLabel htmlFor={controllerProps.field.name}>
+    <Field data-invalid={control.fieldState.invalid}>
+      <FieldLabel htmlFor={control.field.name}>
         {field.label} {field.required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <SelectPrimitive
         items={field.options}
-        name={controllerProps.field.name}
+        name={control.field.name}
         required={field.required}
-        value={(controllerProps.field.value as string | undefined) ?? null}
+        value={(control.field.value as string | undefined) ?? null}
         onValueChange={value => {
-          controllerProps.field.onChange(value)
+          control.field.onChange(value)
         }}
       >
-        <SelectTrigger
-          aria-invalid={controllerProps.fieldState.invalid}
-          className="w-full"
-          id={controllerProps.field.name}
-          onBlur={controllerProps.field.onBlur}
-        >
+        <SelectTrigger aria-invalid={control.fieldState.invalid} className="w-full" id={control.field.name} onBlur={control.field.onBlur}>
           <SelectValue placeholder={field.placeholder} />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger>
@@ -39,7 +38,7 @@ export function Select({ controllerProps, field }: React.ComponentProps<FieldMap
         </SelectContent>
       </SelectPrimitive>
       {field.description && <FieldDescription className="whitespace-pre-wrap">{field.description}</FieldDescription>}
-      {controllerProps.fieldState.invalid && <FieldError errors={[controllerProps.fieldState.error]} />}
+      {control.fieldState.invalid && <FieldError errors={[control.fieldState.error]} />}
     </Field>
   )
 }

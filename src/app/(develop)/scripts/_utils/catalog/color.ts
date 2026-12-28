@@ -1,4 +1,5 @@
-import type { ColorField, FunctionCategory, NumberField } from '../types'
+import type { ColorField, NumberField } from '../../_components/fields/types'
+import type { FunctionCategory } from '../types'
 
 import z from 'zod'
 

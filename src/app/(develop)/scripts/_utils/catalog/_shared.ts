@@ -1,4 +1,4 @@
-import type { ReginField } from '../types'
+import type { ReginField } from '../../_components/fields/types'
 
 export const REGION_FIELD: ReginField = {
   default: [0, 0, 1, 1],

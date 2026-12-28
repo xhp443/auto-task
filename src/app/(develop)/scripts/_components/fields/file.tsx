@@ -1,18 +1,21 @@
 'use client'
 
-import type { FieldMapping } from '.'
+import type { FieldProps } from './types'
 
 import { cn } from 'cn'
 import { FileBoxIcon, FolderOpenIcon } from 'lucide-react'
+import { useController } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { pickFile, pickFolder } from '@/utils/invoke'
 
-export function File({ controllerProps, field }: React.ComponentProps<FieldMapping['file']>) {
+export function File({ field }: FieldProps<'file'>) {
+  const control = useController({ name: field.key })
+
   const directory = field.directory === true
-  const value = typeof controllerProps.field.value === 'string' ? controllerProps.field.value : ''
+  const value = typeof control.field.value === 'string' ? control.field.value : ''
 
   const choose = () => {
     const picked = directory ? pickFolder(field.label) : pickFile(field.label, field.accept)
@@ -20,7 +23,7 @@ export function File({ controllerProps, field }: React.ComponentProps<FieldMappi
     return picked
       .then(path => {
         if (!path) return
-        controllerProps.field.onChange(path.replaceAll('\\', '/'))
+        control.field.onChange(path.replaceAll('\\', '/'))
       })
       .catch(error => {
         toast.error(String(error))
@@ -28,14 +31,14 @@ export function File({ controllerProps, field }: React.ComponentProps<FieldMappi
   }
 
   return (
-    <Field data-invalid={controllerProps.fieldState.invalid}>
-      <FieldLabel htmlFor={controllerProps.field.name}>
+    <Field data-invalid={control.fieldState.invalid}>
+      <FieldLabel htmlFor={control.field.name}>
         {field.label} {field.required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <Button
-        aria-invalid={controllerProps.fieldState.invalid}
+        aria-invalid={control.fieldState.invalid}
         className="w-full justify-start overflow-hidden font-normal"
-        id={controllerProps.field.name}
+        id={control.field.name}
         title={value || undefined}
         type="button"
         variant="outline"
@@ -53,7 +56,7 @@ export function File({ controllerProps, field }: React.ComponentProps<FieldMappi
         </span>
       </Button>
       {field.description && <FieldDescription className="whitespace-pre-wrap">{field.description}</FieldDescription>}
-      {controllerProps.fieldState.invalid && <FieldError errors={[controllerProps.fieldState.error]} />}
+      {control.fieldState.invalid && <FieldError errors={[control.fieldState.error]} />}
     </Field>
   )
 }

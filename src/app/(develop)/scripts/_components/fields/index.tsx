@@ -1,6 +1,4 @@
-import type { ScriptField } from '../../_utils/types'
-import type React from 'react'
-import type { UseControllerReturn } from 'react-hook-form'
+import type { ScriptField } from './types'
 
 import { Boolean } from './boolean'
 import { Color } from './color'
@@ -14,34 +12,34 @@ import { Region } from './region'
 import { Select } from './select'
 import { Text } from './text'
 
-export type FieldMapping = {
-  [K in ScriptField['type']]: React.ComponentType<{
-    controllerProps: UseControllerReturn
-    field: Extract<ScriptField, { type: K }>
-  }>
-}
-
 interface FieldsProps {
-  controllerProps: UseControllerReturn
   field: ScriptField
 }
 
-export function Fields({ controllerProps, field }: FieldsProps) {
-  const FieldComponent = fieldMapping[field.type] ?? Default
-
-  // @ts-ignore
-  return <FieldComponent controllerProps={controllerProps} field={field} />
-}
-
-const fieldMapping: FieldMapping = {
-  boolean: Boolean,
-  color: Color,
-  file: File,
-  image: Image,
-  key: Key,
-  number: Number,
-  point: Point,
-  regin: Region,
-  select: Select,
-  text: Text
+export function Fields({ field }: FieldsProps) {
+  switch (field.type) {
+    case 'boolean':
+      return <Boolean field={field} />
+    case 'color':
+      return <Color field={field} />
+    case 'file':
+      return <File field={field} />
+    case 'image':
+      // eslint-disable-next-line jsx-a11y/alt-text
+      return <Image field={field} />
+    case 'key':
+      return <Key field={field} />
+    case 'number':
+      return <Number field={field} />
+    case 'point':
+      return <Point field={field} />
+    case 'regin':
+      return <Region field={field} />
+    case 'select':
+      return <Select field={field} />
+    case 'text':
+      return <Text field={field} />
+    default:
+      return <Default field={field} />
+  }
 }

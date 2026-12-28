@@ -1,21 +1,27 @@
-import type { FieldMapping } from '.'
+'use client'
+
+import type { FieldProps } from './types'
+
+import { useController } from 'react-hook-form'
 
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 
-export function Number({ controllerProps, field }: React.ComponentProps<FieldMapping['number']>) {
+export function Number({ field }: FieldProps<'number'>) {
+  const control = useController({ name: field.key })
+
   return (
-    <Field data-invalid={controllerProps.fieldState.invalid}>
-      <FieldLabel htmlFor={controllerProps.field.name}>
+    <Field data-invalid={control.fieldState.invalid}>
+      <FieldLabel htmlFor={control.field.name}>
         {field.label} {field.required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <InputGroup>
         <InputGroupInput
-          {...controllerProps.field}
-          aria-invalid={controllerProps.fieldState.invalid}
+          {...control.field}
+          aria-invalid={control.fieldState.invalid}
           autoComplete="off"
           className="font-mono"
-          id={controllerProps.field.name}
+          id={control.field.name}
           max={field.max}
           min={field.min}
           required={field.required}
@@ -29,7 +35,7 @@ export function Number({ controllerProps, field }: React.ComponentProps<FieldMap
         )}
       </InputGroup>
       {field.description && <FieldDescription className="whitespace-pre-wrap">{field.description}</FieldDescription>}
-      {controllerProps.fieldState.invalid && <FieldError errors={[controllerProps.fieldState.error]} />}
+      {control.fieldState.invalid && <FieldError errors={[control.fieldState.error]} />}
     </Field>
   )
 }

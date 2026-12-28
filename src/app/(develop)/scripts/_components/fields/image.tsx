@@ -1,8 +1,9 @@
 'use client'
 
-import type { FieldMapping } from '.'
+import type { FieldProps } from './types'
 
 import { FileImageIcon, FolderOpenIcon, XIcon } from 'lucide-react'
+import { useController } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -11,26 +12,26 @@ import { pickFiles, pickFolder } from '@/utils/invoke'
 
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'bmp', 'webp']
 
-export function Image({ controllerProps, field }: React.ComponentProps<FieldMapping['image']>) {
-  const paths = Array.isArray(controllerProps.field.value)
-    ? controllerProps.field.value.filter((item): item is string => typeof item === 'string')
-    : []
+export function Image({ field }: FieldProps<'image'>) {
+  const control = useController({ name: field.key })
+
+  const paths = Array.isArray(control.field.value) ? control.field.value.filter((item): item is string => typeof item === 'string') : []
 
   const addPaths = (selected: readonly string[]) => {
     const next = Array.from(new Set([...paths, ...selected.map(normalizePath)]))
 
     if (next.length !== paths.length) {
-      controllerProps.field.onChange(next)
+      control.field.onChange(next)
     }
   }
 
   return (
-    <Field data-invalid={controllerProps.fieldState.invalid}>
-      <FieldLabel htmlFor={controllerProps.field.name}>
+    <Field data-invalid={control.fieldState.invalid}>
+      <FieldLabel htmlFor={control.field.name}>
         {field.label} {field.required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <div className="flex flex-col gap-2">
-        <div className="flex gap-2" id={controllerProps.field.name}>
+        <div className="flex gap-2" id={control.field.name}>
           <Button
             size="sm"
             type="button"
@@ -77,7 +78,7 @@ export function Image({ controllerProps, field }: React.ComponentProps<FieldMapp
                   type="button"
                   variant="ghost"
                   onClick={() => {
-                    controllerProps.field.onChange(paths.filter(item => item !== path))
+                    control.field.onChange(paths.filter(item => item !== path))
                   }}
                 >
                   <XIcon />
@@ -88,7 +89,7 @@ export function Image({ controllerProps, field }: React.ComponentProps<FieldMapp
         )}
       </div>
       {field.description && <FieldDescription className="whitespace-pre-wrap">{field.description}</FieldDescription>}
-      {controllerProps.fieldState.invalid && <FieldError errors={[controllerProps.fieldState.error]} />}
+      {control.fieldState.invalid && <FieldError errors={[control.fieldState.error]} />}
     </Field>
   )
 }

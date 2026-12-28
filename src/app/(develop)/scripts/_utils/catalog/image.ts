@@ -1,4 +1,5 @@
-import type { FunctionCategory, TextField } from '../types'
+import type { TextField } from '../../_components/fields/types'
+import type { FunctionCategory } from '../types'
 
 import { ImageIcon } from 'lucide-react'
 

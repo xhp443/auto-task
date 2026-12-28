@@ -1,11 +1,12 @@
-import type { ScriptField, ScriptFormValues, ScriptFunction } from './types'
+import type { ScriptField } from '../_components/fields/types'
+import type { ScriptFunction } from './types'
 
 /**
  * 用表单值替换 `buildCode` 里的 `{占位符}`
  *
  * 没填写的参数保留原占位符，预览里能直接看出还缺什么。
  */
-export function buildScriptCode(script: ScriptFunction, values: ScriptFormValues) {
+export function buildScriptCode(script: ScriptFunction, values: RecordValue) {
   const replacements = new Map<string, string>()
 
   const applyField = (field: ScriptField) => {

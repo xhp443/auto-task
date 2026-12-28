@@ -1,10 +1,9 @@
 'use client'
 
-import type { FieldMapping } from '.'
-import type { ScriptFormValues } from '../../_utils/types'
+import type { FieldProps } from './types'
 
 import { PipetteIcon } from 'lucide-react'
-import { useFormContext } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 
 import { PickDialog } from '@/components/pick-dialog'
 import { Button } from '@/components/ui/button'
@@ -14,10 +13,11 @@ import { clampChannel, hexToRgb, rgbToHex } from '@/utils/color'
 
 const CHANNEL_LABELS = ['R', 'G', 'B'] as const
 
-export function Color({ controllerProps, field }: React.ComponentProps<FieldMapping['color']>) {
-  const form = useFormContext<ScriptFormValues>()
+export function Color({ field }: FieldProps<'color'>) {
+  const form = useFormContext()
+  const control = useController({ name: field.key })
 
-  const value: [number, number, number] = (controllerProps.field.value as [number, number, number] | undefined) ?? [
+  const value: [number, number, number] = (control.field.value as [number, number, number] | undefined) ?? [
     field.default?.[0] ?? 0,
     field.default?.[1] ?? 0,
     field.default?.[2] ?? 0
@@ -26,12 +26,12 @@ export function Color({ controllerProps, field }: React.ComponentProps<FieldMapp
   const updateChannel = (index: 0 | 1 | 2, next: number) => {
     const channels: [number, number, number] = [...value]
     channels[index] = clampChannel(next)
-    controllerProps.field.onChange(channels)
+    control.field.onChange(channels)
   }
 
   return (
-    <Field data-invalid={controllerProps.fieldState.invalid}>
-      <FieldLabel htmlFor={`${controllerProps.field.name}-0`}>
+    <Field data-invalid={control.fieldState.invalid}>
+      <FieldLabel htmlFor={`${control.field.name}-0`}>
         {field.label} {field.required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <div className="flex gap-2" data-param={field.key}>
@@ -39,11 +39,11 @@ export function Color({ controllerProps, field }: React.ComponentProps<FieldMapp
           {CHANNEL_LABELS.map((label, index) => (
             <Input
               key={label}
-              aria-invalid={controllerProps.fieldState.invalid}
+              aria-invalid={control.fieldState.invalid}
               aria-label={label}
               autoComplete="off"
               className="font-mono"
-              id={`${controllerProps.field.name}-${index}`}
+              id={`${control.field.name}-${index}`}
               max={255}
               min={0}
               placeholder={label}
@@ -51,7 +51,7 @@ export function Color({ controllerProps, field }: React.ComponentProps<FieldMapp
               step={1}
               type="number"
               value={Number.isFinite(value[index]) ? value[index] : 0}
-              onBlur={controllerProps.field.onBlur}
+              onBlur={control.field.onBlur}
               onChange={event => {
                 updateChannel(index as 0 | 1 | 2, event.target.valueAsNumber)
               }}
@@ -65,7 +65,7 @@ export function Color({ controllerProps, field }: React.ComponentProps<FieldMapp
           value={rgbToHex(value)}
           onChange={event => {
             const [red = 0, green = 0, blue = 0] = hexToRgb(event.target.value)
-            controllerProps.field.onChange([red, green, blue])
+            control.field.onChange([red, green, blue])
           }}
         />
         {field.pick && (
@@ -79,7 +79,7 @@ export function Color({ controllerProps, field }: React.ComponentProps<FieldMapp
             onPicked={result => {
               if (!result.color) return
 
-              controllerProps.field.onChange(result.color)
+              control.field.onChange(result.color)
 
               const patch = field.onPick?.({ ...result, color: result.color }, form.getValues())
 
@@ -93,7 +93,7 @@ export function Color({ controllerProps, field }: React.ComponentProps<FieldMapp
         )}
       </div>
       {field.description && <FieldDescription className="whitespace-pre-wrap">{field.description}</FieldDescription>}
-      {controllerProps.fieldState.invalid && <FieldError errors={Array.of(controllerProps.fieldState.error).flat()} />}
+      {control.fieldState.invalid && <FieldError errors={Array.of(control.fieldState.error).flat()} />}
     </Field>
   )
 }

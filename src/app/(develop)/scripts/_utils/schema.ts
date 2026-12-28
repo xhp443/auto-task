@@ -1,14 +1,11 @@
-/* eslint-disable perfectionist/sort-modules */
-
-import type { FieldBase, ScriptField, ScriptFormValues, ScriptFunction } from './types'
+import type { ScriptField } from '../_components/fields/types'
+import type { ScriptFunction } from './types'
 
 import z from 'zod'
 
-import { isUndefined } from 'es-toolkit'
-
 interface ScriptFormSchema {
   /** 每个参数的初始值 */
-  defaultValues: ScriptFormValues
+  defaultValues: RecordValue
   /** 由参数定义生成的校验规则 */
   schema: z.ZodObject<z.ZodRawShape>
 }
@@ -18,7 +15,7 @@ interface ScriptFormSchema {
  */
 export function createScriptSchema(script: ScriptFunction): ScriptFormSchema {
   const shape: Record<string, z.ZodType> = {}
-  const defaultValues: ScriptFormValues = {}
+  const defaultValues: RecordValue = {}
 
   for (const field of script.fields.flat()) {
     shape[field.key] = createFieldSchema(field)
@@ -112,32 +109,34 @@ function createFieldSchema(field: ScriptField): z.ZodType {
   }
 }
 
-function createRatioSchema(label: string) {
-  return createNumberSchema({ label, max: 1, min: 0 })
-}
-
 function createNumberSchema(rules: { int?: boolean; label: string; max?: number; min?: number }) {
   let schema = z.number(`请填写${rules.label}`)
 
   if (rules.int) schema = schema.int(`${rules.label}必须是整数`)
-  if (!isUndefined(rules.min)) schema = schema.min(rules.min, `${rules.label}不能小于 ${rules.min}`)
-  if (!isUndefined(rules.max)) schema = schema.max(rules.max, `${rules.label}不能大于 ${rules.max}`)
+  if (rules.min !== undefined) schema = schema.min(rules.min, `${rules.label}不能小于 ${rules.min}`)
+  if (rules.max !== undefined) schema = schema.max(rules.max, `${rules.label}不能大于 ${rules.max}`)
 
   return schema
 }
 
-function createStringSchema(param: FieldBase, message: string, pattern?: RegExp) {
+function createRatioSchema(label: string) {
+  return createNumberSchema({ label, max: 1, min: 0 })
+}
+
+function createStringSchema(field: ScriptField, message: string, pattern?: RegExp) {
   let schema = z.string(message).trim()
 
   if (pattern) {
     schema = schema.regex(pattern, message)
   }
 
-  return param.required ? schema.nonempty(message) : schema.optional()
+  return field.required ? schema.nonempty(message) : schema.optional()
 }
 
 function toNumberOrUndefined(value: unknown) {
-  if (typeof value !== 'string') return value
+  if (typeof value !== 'string') {
+    return value
+  }
 
   const trimmed = value.trim()
 

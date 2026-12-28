@@ -1,28 +1,32 @@
 'use client'
 
-import type { FieldMapping } from '.'
+import type { FieldProps } from './types'
+
+import { useController } from 'react-hook-form'
 
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 
-export function Boolean({ controllerProps, field }: React.ComponentProps<FieldMapping['boolean']>) {
+export function Boolean({ field }: FieldProps<'boolean'>) {
+  const control = useController({ name: field.key })
+
   return (
-    <Field data-invalid={controllerProps.fieldState.invalid} orientation="horizontal">
+    <Field data-invalid={control.fieldState.invalid} orientation="horizontal">
       <FieldContent>
-        <FieldLabel htmlFor={controllerProps.field.name}>
+        <FieldLabel htmlFor={control.field.name}>
           {field.label} {field.required && <span className="text-destructive">*</span>}
         </FieldLabel>
         {field.description && <FieldDescription className="whitespace-pre-wrap">{field.description}</FieldDescription>}
-        {controllerProps.fieldState.invalid && <FieldError errors={[controllerProps.fieldState.error]} />}
+        {control.fieldState.invalid && <FieldError errors={[control.fieldState.error]} />}
       </FieldContent>
       <Switch
-        checked={!!controllerProps.field.value}
-        id={controllerProps.field.name}
-        name={controllerProps.field.name}
+        checked={!!control.field.value}
+        id={control.field.name}
+        name={control.field.name}
         required={field.required}
-        onBlur={controllerProps.field.onBlur}
+        onBlur={control.field.onBlur}
         onCheckedChange={checked => {
-          controllerProps.field.onChange(checked)
+          control.field.onChange(checked)
         }}
       />
     </Field>
