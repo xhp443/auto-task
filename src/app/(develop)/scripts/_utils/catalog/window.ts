@@ -2,6 +2,8 @@ import type { FunctionCategory } from '../types'
 
 import { AppWindowIcon } from 'lucide-react'
 
+import { assignField } from './_shared'
+
 /**
  * 窗口
  */
@@ -35,7 +37,7 @@ export const WINDOW_CATEGORY: FunctionCategory = {
       ]
     },
     {
-      buildCode: '{assign} = self.wait_window("{text}", regex={regex}, time_out={timeOut})',
+      buildCode: '{assign}self.wait_window("{text}", regex={regex}, time_out={timeOut})',
       description: '等待窗口出现，超时返回 None',
       id: 'window.wait',
       keywords: ['wait_window', 'wait', 'window', '窗口', '等待'],
@@ -44,7 +46,7 @@ export const WINDOW_CATEGORY: FunctionCategory = {
         { key: 'text', label: '标题文本', placeholder: '例如：记事本', required: true, type: 'text' },
         { key: 'regex', label: '使用正则', type: 'boolean' },
         { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },
-        { default: 'window', key: 'assign', label: '保存到变量', type: 'text' }
+        assignField('window')
       ]
     }
   ]

@@ -3,7 +3,7 @@ import type { FunctionCategory } from '../types'
 
 import { ImageIcon } from 'lucide-react'
 
-import { REGION_FIELD } from './_shared'
+import { assignField, REGION_FIELD } from './_shared'
 
 const IMAGES_VAR_FIELD: TextField = {
   default: 'self.images',
@@ -60,7 +60,7 @@ export const IMAGE_CATEGORY: FunctionCategory = {
       ]
     },
     {
-      buildCode: 'self.wait_image({images}, threshold={threshold}, region={region}, time_out={timeOut})',
+      buildCode: '{assign}self.wait_image({images}, threshold={threshold}, region={region}, time_out={timeOut})',
       description: '轮询画面直到目标出现',
       id: 'vision.wait-image',
       keywords: ['wait_image', 'template', 'image', '等待', '找图'],
@@ -69,7 +69,8 @@ export const IMAGE_CATEGORY: FunctionCategory = {
         IMAGES_VAR_FIELD,
         { default: 0.8, key: 'threshold', label: '相似度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
-        { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' }
+        { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },
+        assignField('image_box')
       ]
     },
     {

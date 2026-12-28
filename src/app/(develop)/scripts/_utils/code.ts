@@ -40,8 +40,8 @@ export function buildScriptCode(script: ScriptFunction, values: RecordValue) {
       }
     }
 
-    if (field.codeTemplate) {
-      replacements.set(field.key, field.codeTemplate(values[field.key], values))
+    if (field.formatCode) {
+      replacements.set(field.key, field.formatCode(values[field.key], values))
     } else {
       const text = formatValue(values[field.key])
       if (text !== undefined) {

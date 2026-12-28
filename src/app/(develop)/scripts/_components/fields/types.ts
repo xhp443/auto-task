@@ -7,7 +7,7 @@ export interface FieldBase<T extends string> {
   label: string
   required?: boolean
   type: T
-  codeTemplate?: (value: unknown, values: RecordValue) => string
+  formatCode?: (value: unknown, values: RecordValue) => string
 }
 
 export interface BooleanField extends FieldBase<'boolean'> {
@@ -30,7 +30,7 @@ export interface FileField extends FieldBase<'file'> {
   directory?: boolean
 }
 
-export interface ImageField extends Omit<FieldBase<'image'>, 'codeTemplate'> {
+export interface ImageField extends Omit<FieldBase<'image'>, 'formatCode'> {
   default?: readonly string[]
   /** 路径相对脚本目录，缺省 true */
   relative?: boolean

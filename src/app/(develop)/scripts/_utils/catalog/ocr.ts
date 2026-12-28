@@ -2,7 +2,7 @@ import type { FunctionCategory } from '../types'
 
 import { ScanTextIcon } from 'lucide-react'
 
-import { REGION_FIELD } from './_shared'
+import { assignField, REGION_FIELD } from './_shared'
 
 /**
  * 文字识别
@@ -41,7 +41,7 @@ export const OCR_CATEGORY: FunctionCategory = {
       ]
     },
     {
-      buildCode: '{assign} = self.wait_text("{match}", threshold={threshold}, region={region}, time_out={timeOut})',
+      buildCode: '{assign}self.wait_text("{match}", threshold={threshold}, region={region}, time_out={timeOut})',
       description: '轮询画面直到出现正则匹配的文字，返回 Text 或 None',
       id: 'vision.wait-text',
       keywords: ['wait_text', 'ocr', '文字', '等待', '正则'],
@@ -58,7 +58,7 @@ export const OCR_CATEGORY: FunctionCategory = {
         { default: 0.8, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
         { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },
-        { default: 'text', key: 'assign', label: '保存到变量', type: 'text' }
+        assignField('text')
       ]
     },
     {

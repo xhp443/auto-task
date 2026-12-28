@@ -3,7 +3,7 @@ import type { FunctionCategory } from '../types'
 
 import { ScanSearchIcon } from 'lucide-react'
 
-import { REGION_FIELD } from './_shared'
+import { assignField, REGION_FIELD } from './_shared'
 
 const MODEL_VAR_FIELD: TextField = {
   default: 'self.model',
@@ -64,7 +64,7 @@ export const YOLO_CATEGORY: FunctionCategory = {
       ]
     },
     {
-      buildCode: 'self.wait_yolo({model}, target="{target}", threshold={threshold}, region={region}, time_out={timeOut})',
+      buildCode: '{assign}self.wait_yolo({model}, target="{target}", threshold={threshold}, region={region}, time_out={timeOut})',
       description: '轮询画面直到指定类别的目标出现',
       id: 'vision.wait-yolo',
       keywords: ['wait_yolo', 'yolo', '等待', '找图'],
@@ -74,7 +74,8 @@ export const YOLO_CATEGORY: FunctionCategory = {
         YOLO_TARGET_FIELD,
         { default: 0.25, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
-        { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' }
+        { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },
+        assignField('yolo_box')
       ]
     },
     {

@@ -6,7 +6,7 @@ import z from 'zod'
 import { PipetteIcon } from 'lucide-react'
 
 import { alignPickedValue } from '../number'
-import { REGION_FIELD } from './_shared'
+import { assignField, REGION_FIELD } from './_shared'
 
 const POINT_REGION_SIZE = 0.00001
 
@@ -18,7 +18,7 @@ const COLOR_FIELD: ColorField = {
   pick: true,
   required: true,
   type: 'color',
-  codeTemplate(value) {
+  formatCode(value) {
     const channels: readonly unknown[] = Array.isArray(value) ? value : []
     const [red, green, blue] = [0, 1, 2].map(index => z.number().catch(0).parse(channels[index]))
 
@@ -52,7 +52,7 @@ const COLOR_THRESHOLD_FIELD: NumberField = {
   min: 0,
   step: 0.01,
   type: 'number',
-  codeTemplate(value) {
+  formatCode(value) {
     return `threshold=${COLOR_THRESHOLD_SCHEMA.parse(value)}, `
   }
 }
@@ -79,7 +79,7 @@ export const COLOR_CATEGORY: FunctionCategory = {
       ]
     },
     {
-      buildCode: '{assign} = self.wait_color({color}, {threshold}region={region}, time_out={timeOut})',
+      buildCode: '{assign}self.wait_color({color}, {threshold}region={region}, time_out={timeOut})',
       description: '轮询画面直到出现符合颜色的色块，返回 Box 或 None',
       id: 'vision.wait-color',
       keywords: ['wait_color', 'color', '颜色', '等待', '找色'],
@@ -89,7 +89,7 @@ export const COLOR_CATEGORY: FunctionCategory = {
         COLOR_THRESHOLD_FIELD,
         REGION_FIELD,
         { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },
-        { default: 'color_box', key: 'assign', label: '保存到变量', type: 'text' }
+        assignField('color_box')
       ]
     },
     {

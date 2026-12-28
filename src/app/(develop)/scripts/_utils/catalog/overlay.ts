@@ -45,7 +45,7 @@ export const OVERLAY_CATEGORY: FunctionCategory = {
           step: 1,
           type: 'number',
           unit: 'px',
-          codeTemplate(value, values) {
+          formatCode(value, values) {
             if (values.mode === 'window') {
               return ', radius=' + String(value)
             }
