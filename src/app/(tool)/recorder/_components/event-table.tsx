@@ -19,7 +19,7 @@ interface EventTableProps {
 }
 
 export function EventTable({ activeIndex, events, onChange, onInsert, onMove, onRemove, onSelect }: EventTableProps) {
-  const activeRowRef = React.useRef<HTMLTableRowElement>(null)
+  const activeRowRef = React.useRef<React.ComponentRef<'tr'>>(null)
 
   // 视频播放或拖动进度时，把当前高亮的操作滚进可视区域
   React.useEffect(() => {

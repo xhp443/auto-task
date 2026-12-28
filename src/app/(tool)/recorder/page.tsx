@@ -27,7 +27,7 @@ export default function Page() {
   const [currentMs, setCurrentMs] = React.useState(0)
   const [shortcut, setShortcut] = React.useState(DEFAULT_PICK_SHORTCUT)
 
-  const videoRef = React.useRef<HTMLVideoElement>(null)
+  const videoRef = React.useRef<React.ComponentRef<'video'>>(null)
 
   const recorder = useMacroRecorder()
 

@@ -57,7 +57,7 @@ export function MonacoVscode({
 }: MonacoVscodeProps) {
   const [isMounted, setIsMounted] = React.useState(false)
 
-  const containerRef = React.useRef<HTMLDivElement>(null)
+  const containerRef = React.useRef<React.ComponentRef<'div'>>(null)
   const monacoRef = React.useRef<MonacoVscode>(undefined)
   const editorRef = React.useRef<editor.IStandaloneCodeEditor>(undefined)
   const modelRef = React.useRef<editor.ITextModel>(undefined)

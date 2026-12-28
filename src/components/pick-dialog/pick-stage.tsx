@@ -31,7 +31,7 @@ export function PickStage({ busy, capture, capturing, error, mode, notice, onPic
 
   const [drag, setDrag] = useImmer<null | PickDrag>(null)
 
-  const svgRef = React.useRef<SVGSVGElement>(null)
+  const svgRef = React.useRef<React.ComponentRef<'svg'>>(null)
 
   const inactive = busy || readingColor
   const clickable = mode === 'point' || mode === 'color'

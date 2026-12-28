@@ -17,7 +17,7 @@ interface ScriptOutputProps {
 }
 
 export function ScriptOutput({ className, logs, running, onClear }: ScriptOutputProps) {
-  const bottomRef = React.useRef<HTMLDivElement>(null)
+  const bottomRef = React.useRef<React.ComponentRef<'div'>>(null)
 
   React.useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: 'nearest' })

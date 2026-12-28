@@ -35,7 +35,7 @@ interface DragState {
 export function CaptureStage({ capture, capturing, error, regions, selectedId, onAdd, onSelect = noop }: CaptureStageProps) {
   const [drag, setDrag] = useImmer<DragState | null>(null)
 
-  const svgRef = React.useRef<SVGSVGElement>(null)
+  const svgRef = React.useRef<React.ComponentRef<'svg'>>(null)
 
   const zoom = useImageZoom(capture, svgRef)
 

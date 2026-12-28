@@ -74,7 +74,7 @@ export function FormDialog({ actionsRef: ref, finalFocus, onSubmit = noop }: For
 }
 
 function ScriptForm({ script, onSubmit }: ScriptFormProps) {
-  const containerRef = React.useRef<HTMLDivElement>(null)
+  const containerRef = React.useRef<React.ComponentRef<'div'>>(null)
 
   const { defaultValues, schema } = React.useMemo(() => createScriptSchema(script), [script])
 
