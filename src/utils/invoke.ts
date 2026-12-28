@@ -197,10 +197,10 @@ export async function runScript(code: string, runId: string) {
 }
 
 /**
- * 运行保存的任务
+ * 运行保存的任务，`values` 是任务表单填写的内容
  */
-export async function runTask(id: number, runId: string) {
-  await invoke('task_run', { id, runId })
+export async function runTask(id: number, runId: string, values: Record<string, unknown> = {}) {
+  await invoke('task_run', { id, runId, values: JSON.stringify(values) })
 }
 
 /**

@@ -52,7 +52,7 @@ cd src-tauri && cargo fmt --check && cargo check && cargo test --lib
 ```python
 from typing import override
 
-from autotask import BaseScript, WindowQuery
+from autotask import BaseScript, Field, WindowQuery
 
 
 class Task(BaseScript):
@@ -61,15 +61,26 @@ class Task(BaseScript):
             "我的任务",
             "任务说明",
             window=WindowQuery("记事本"),
+            fields=(
+                Field.text("account", "账号", placeholder="输入账号", required=True),
+                Field.number("rounds", "循环次数", default=3, integer=True, min=1, max=99, unit="次"),
+                Field.boolean("auto_battle", "自动战斗", default=True),
+                Field.select("mode", "模式", options={"normal": "普通", "hard": "困难"}, default="normal"),
+            ),
         )
 
     @override
     def run(self) -> None:
-        self.click(0.5, 0.5)
-        self.send_key("ctrl+a")
+        account = self.values.text("account")
+        for _ in range(self.values.integer("rounds")):
+            if self.values.boolean("auto_battle"):
+                self.click(0.5, 0.5)
+            self.send_key(self.values.select("mode"))
         self.screenshot(r"D:\screenshots", "debug")
-        self.logger.info("完成")
+        self.logger.info(f"{account} 完成")
 ```
+
+`fields` 定义的字段会在任务页展示成表单（支持 `text`、`number`、`boolean`、`select`），填写的内容按任务缓存在本地，运行任务时传给脚本；脚本里用 `self.values` 读取：`text(key)`、`number(key)`、`integer(key)`、`boolean(key)`、`select(key)`，没填的取字段默认值，也可以用 `self.values[key]` / `as_dict()` 取原始值。
 
 常用能力（`python/autotask/mixins/`）：
 

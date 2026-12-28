@@ -93,6 +93,8 @@ namespace Invoke {
     /** ISO 时间字符串（UTC） */
     createdAt: string
     description: string
+    /** 任务表单的字段定义 */
+    fields: TaskField[]
     id: number
     title: string
   }
@@ -105,6 +107,26 @@ namespace Invoke {
     /** 开始 / 停止录屏的全局快捷键，规范化后的文本，如 `Ctrl+Alt+C` */
     pickShortcut: string
   }
+
+  type TaskField =
+    | (TaskFieldBase & { default?: boolean; type: 'boolean' })
+    | (TaskFieldBase & { default?: number; integer?: boolean; max?: number; min?: number; step?: number; type: 'number'; unit?: string })
+    | (TaskFieldBase & { default?: string; options: TaskFieldOption[]; placeholder?: string; type: 'select' })
+    | (TaskFieldBase & { default?: string; placeholder?: string; type: 'text' })
+
+  interface TaskFieldBase {
+    description?: string
+    key: string
+    label: string
+    required?: boolean
+  }
+
+  interface TaskFieldOption {
+    label: string
+    value: string
+  }
+
+  type TaskFieldValue = boolean | number | string
 
   interface Template {
     /** ISO 时间字符串（UTC） */

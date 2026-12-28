@@ -111,7 +111,7 @@ export function useTaskRunsState() {
   }, [append, setRuns])
 
   const startTask = React.useCallback(
-    async (task: Pick<Invoke.SavedTask, 'id' | 'title'>) => {
+    async (task: Pick<Invoke.SavedTask, 'id' | 'title'>, values?: Record<string, unknown>) => {
       if (!isTauriRuntime()) return null
 
       const runId = createRunId()
@@ -123,7 +123,7 @@ export function useTaskRunsState() {
       append(runId, 'system', '开始运行')
 
       try {
-        await invokeRunTask(task.id, runId)
+        await invokeRunTask(task.id, runId, values)
       } catch (error) {
         append(runId, 'stderr', String(error))
         setRuns(draft => {

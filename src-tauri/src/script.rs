@@ -14,6 +14,8 @@ use crate::python_env::{DEFAULTS_DIR, PythonEnv};
 pub const EVENT_OUTPUT: &str = "script://output";
 /// 脚本进程结束
 pub const EVENT_EXIT: &str = "script://exit";
+/// 注入给脚本进程的表单内容的环境变量名，值与 `python/autotask/fields.py` 一致
+pub const VALUES_ENV: &str = "AUTOTASK_VALUES";
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -100,15 +102,22 @@ fn reset_script(root: &Path) -> Result<String, String> {
     Ok(template)
 }
 
-/// 读取脚本里的标题与描述
+/// 脚本的标题、描述与表单字段
+pub(crate) struct ScriptInfo {
+    pub description: String,
+    pub fields: Vec<serde_json::Value>,
+    pub name: String,
+}
+
+/// 读取脚本里的标题、描述与表单字段
 ///
-/// 标题和描述是 `Task.__init__` 的入参，这里用 `autotask.cli.runner --describe` 取出来，
+/// 它们都是 `Task.__init__` 里定义的，这里用 `autotask.cli.runner --describe` 取出来，
 /// 不需要运行 `run()`。脚本的 `__init__` 也可能读设置，所以同样注入。
 pub(crate) fn describe(
     app: &AppHandle,
     env: &PythonEnv,
     script: &Path,
-) -> Result<(String, String), String> {
+) -> Result<ScriptInfo, String> {
     let settings = crate::settings::to_env(&crate::settings::load(app)?)?;
     let mut command = Command::new(&env.python);
 
@@ -143,15 +152,23 @@ pub(crate) fn describe(
     }
 
     #[derive(Deserialize)]
-    struct ScriptInfo {
+    struct Describe {
+        #[serde(default)]
         description: String,
+        #[serde(default)]
+        fields: Vec<serde_json::Value>,
+        #[serde(default)]
         name: String,
     }
 
-    let info: ScriptInfo = serde_json::from_slice(&output.stdout)
+    let info: Describe = serde_json::from_slice(&output.stdout)
         .map_err(|error| format!("无法解析脚本信息: {error}"))?;
 
-    Ok((info.name, info.description))
+    Ok(ScriptInfo {
+        description: info.description,
+        fields: info.fields,
+        name: info.name,
+    })
 }
 
 fn read_script_template(root: &Path) -> Result<String, String> {
@@ -172,19 +189,21 @@ pub fn script_run(
     run_id: String,
     code: String,
 ) -> Result<(), String> {
-    run_code(&app, state.inner(), run_id, Some(SCRIPT_FILE), &code)
+    run_code(&app, state.inner(), run_id, Some(SCRIPT_FILE), &code, "{}")
 }
 
 /// 运行任务里保存的代码
 ///
 /// 每个运行写进独立的文件，避免多个任务同时运行时互相覆盖。
+/// `values` 是任务页表单填写的内容（JSON），经环境变量交给脚本。
 pub(crate) fn run_task_code(
     app: &AppHandle,
     state: &ScriptState,
     run_id: String,
     code: &str,
+    values: &str,
 ) -> Result<(), String> {
-    run_code(app, state, run_id, None, code)
+    run_code(app, state, run_id, None, code, values)
 }
 
 /// 把代码写进脚本目录并交给 Python 运行
@@ -194,6 +213,7 @@ fn run_code(
     run_id: String,
     file: Option<&str>,
     code: &str,
+    values: &str,
 ) -> Result<(), String> {
     validate_run_id(&run_id)?;
 
@@ -221,6 +241,7 @@ fn run_code(
         cleanup,
         &env,
         &settings,
+        values,
     )
 }
 
@@ -247,7 +268,9 @@ pub(crate) fn run_template_file(
         .ok_or_else(|| format!("模板文件名无效：{}", script.display()))?;
     let module = format!("{}.{stem}", crate::template::TEMPLATE_DIR);
 
-    start_process(app, state, run_id, &module, None, None, &env, &settings)
+    start_process(
+        app, state, run_id, &module, None, None, &env, &settings, "{}",
+    )
 }
 
 fn validate_run_id(run_id: &str) -> Result<(), String> {
@@ -271,6 +294,7 @@ fn start_process(
     cleanup: Option<PathBuf>,
     env: &PythonEnv,
     settings: &str,
+    values: &str,
 ) -> Result<(), String> {
     let mut guard = state.0.lock().map_err(|error| error.to_string())?;
 
@@ -278,7 +302,7 @@ fn start_process(
         return Err("该运行已经在进行中".into());
     }
 
-    let (child, stdout, stderr) = match spawn_script(env, module, script, settings) {
+    let (child, stdout, stderr) = match spawn_script(env, module, script, settings, values) {
         Ok(spawned) => spawned,
         Err(error) => {
             if let Some(path) = &cleanup {
@@ -341,6 +365,7 @@ fn spawn_script(
     module: &str,
     script: Option<&Path>,
     settings: &str,
+    values: &str,
 ) -> Result<(Child, ChildStdout, ChildStderr), String> {
     let mut command = Command::new(&env.python);
 
@@ -360,7 +385,9 @@ fn spawn_script(
         .env("PYTHONIOENCODING", "utf-8")
         .env("PYTHONUTF8", "1")
         // 全局设置（交互方式、截图方式）随进程注入，Python 侧不碰数据库
-        .env(crate::settings::SETTINGS_ENV, settings);
+        .env(crate::settings::SETTINGS_ENV, settings)
+        // 任务表单填写的内容，JSON 文本，Python 侧解析
+        .env(VALUES_ENV, values);
 
     #[cfg(windows)]
     {

@@ -1,7 +1,5 @@
 """在独立子进程中执行回调。"""
 
-from __future__ import annotations
-
 import multiprocessing
 from collections.abc import Callable
 from multiprocessing.process import BaseProcess

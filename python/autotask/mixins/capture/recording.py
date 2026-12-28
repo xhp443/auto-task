@@ -4,8 +4,6 @@
 这里复用捕获会话并保持捕获运行，取到画面后直接裁剪、缩放成编码要的 BGR。
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable
 
 import cv2

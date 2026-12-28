@@ -7,7 +7,7 @@
 2. 找到固定类名的 `Task`
 3. 实例化并调用 `run()`
 
-加 `--describe` 时只输出脚本的标题与描述（JSON），保存任务时用它读取元信息。
+加 `--describe` 时只输出脚本的标题、描述与表单字段（JSON），保存任务时用它读取元信息。
 """
 
 import contextlib
@@ -22,6 +22,7 @@ from types import ModuleType
 import cloudpickle
 
 from ..base import BaseScript
+from ..fields import field_to_dict
 
 TASK_CLASS_NAME = "Task"
 MODULE_NAME = "autotask_user_script"
@@ -60,12 +61,16 @@ def resolve_task(module: ModuleType) -> BaseScript:
     return task_class()  # type: ignore
 
 
-def describe(path: Path) -> dict[str, str]:
-    """读取脚本的标题与描述，丢弃脚本导入时写往 stdout 的内容。"""
+def describe(path: Path) -> dict[str, object]:
+    """读取脚本的标题、描述与表单字段，丢弃脚本导入时写往 stdout 的内容。"""
     with contextlib.redirect_stdout(io.StringIO()):
         task = resolve_task(load_script(path))
 
-    return {"description": task.description, "name": task.name}
+    return {
+        "description": task.description,
+        "fields": [field_to_dict(item) for item in task.fields],
+        "name": task.name,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

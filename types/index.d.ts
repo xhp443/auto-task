@@ -10,6 +10,8 @@ type PickStartsWith<T, D extends string> = {
   [K in keyof T as K extends StartsWith<D> ? K : never]: T[K]
 }
 
+type RecordValue = Record<string, unknown>
+
 /**
  * 以 `T` 开头的字符串
  */
