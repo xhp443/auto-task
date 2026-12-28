@@ -74,6 +74,8 @@ export interface SelectField extends FieldBase<'select'> {
 }
 
 export interface TextField extends FieldBase<'text'> {
+  /** 是否显示清除输入的按钮，缺省显示 */
+  clearable?: boolean
   default?: string
   placeholder?: string
 }
