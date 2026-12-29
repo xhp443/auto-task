@@ -61,7 +61,7 @@ export default function Page() {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <Card>
+      <Card className="shrink-0">
         <CardHeader>
           <CardTitle>截图来源</CardTitle>
           <CardDescription>选择窗口时只截取该窗口客户区，不会把绘制框和标签截进去识别</CardDescription>
@@ -82,7 +82,7 @@ export default function Page() {
               }
             }}
           >
-            <ComboboxInput className="w-full max-w-xl" placeholder="选择要截取的画面" />
+            <ComboboxInput className="w-full max-w-xl *:data-[slot=input-group-control]:truncate" placeholder="选择要截取的画面" />
             <ComboboxContent>
               <ComboboxEmpty>没有匹配的窗口</ComboboxEmpty>
               <ComboboxList>

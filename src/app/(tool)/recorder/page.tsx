@@ -252,7 +252,7 @@ export default function Page() {
             }}
           >
             <ComboboxInput
-              className="w-full max-w-xl"
+              className="w-full max-w-xl *:data-[slot=input-group-control]:truncate"
               disabled={locked}
               placeholder={recorder.windows.loading || !recorder.windows.loaded ? '正在加载窗口…' : '选择要录制的画面'}
             />

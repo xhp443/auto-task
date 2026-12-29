@@ -4,19 +4,20 @@ import Link from 'next/link'
 import React from 'react'
 import useSWR from 'swr'
 
+import { cn } from 'cn'
 import { pick } from 'es-toolkit'
 import { PencilLineIcon, PlayIcon, PlusIcon, SquareIcon, TrashIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { useShallow } from 'zustand/shallow'
 
 import { ScriptOutput } from '@/components/script-output'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Spinner } from '@/components/ui/spinner'
 import { useTaskRuns } from '@/hooks/use-task-runs'
 import { useLocalStore } from '@/store/local'
 import { deleteTask, fetchSavedTasks } from '@/utils/invoke'
@@ -43,6 +44,7 @@ export default function Page() {
   const activeRun = runs.find(run => run.id === activeRunId) ?? null
   const runningSelectedRun = selected ? runs.find(run => run.running && run.taskId === selected.id) : undefined
   const selectedValues = selected ? (taskValues[selected.id] ?? {}) : {}
+  const showOutput = activeRun && (activeRun.running || activeRun.logs.length > 0)
 
   const selectTask = (taskId: null | number) => {
     setSelectedTaskId(taskId)
@@ -120,7 +122,7 @@ export default function Page() {
                       <FieldContent>
                         <FieldTitle>
                           {task.title}
-                          {runningTaskIds.has(task.id) && <Badge variant="secondary">运行中</Badge>}
+                          {runningTaskIds.has(task.id) && <Spinner />}
                         </FieldTitle>
                         <FieldDescription>{task.description}</FieldDescription>
                       </FieldContent>
@@ -200,7 +202,9 @@ export default function Page() {
           {selected && selected.fields.length > 0 && (
             <TaskForm
               key={selected.id}
-              className=""
+              className={cn('max-h-full', {
+                'max-h-1/3': showOutput
+              })}
               fields={selected.fields}
               values={selectedValues}
               onChange={(key, value) => {
@@ -209,7 +213,7 @@ export default function Page() {
             />
           )}
 
-          {activeRun && (activeRun.running || activeRun.logs.length > 0) && (
+          {showOutput && (
             <ScriptOutput
               className="h-auto min-h-60"
               logs={activeRun.logs}

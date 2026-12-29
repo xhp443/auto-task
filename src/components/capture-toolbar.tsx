@@ -60,7 +60,11 @@ export function CaptureToolbar({
           onSelectSource(value.handle)
         }}
       >
-        <ComboboxInput className="w-full" disabled={busy} placeholder={windowsLoading ? '正在加载窗口…' : '选择要截取的画面'} />
+        <ComboboxInput
+          className="w-full *:data-[slot=input-group-control]:truncate"
+          disabled={busy}
+          placeholder={windowsLoading ? '正在加载窗口…' : '选择要截取的画面'}
+        />
         <ComboboxContent>
           <ComboboxEmpty>没有匹配的窗口</ComboboxEmpty>
           <ComboboxList>

@@ -87,7 +87,7 @@ export function TemplateEditor({ template, templateId, onRemove, onSaved }: Temp
       <CardHeader>
         <CardTitle>{name.trim() || (templateId === null ? '新建模板' : '未命名模板')}</CardTitle>
         <CardDescription>保存可在脚本中通过 from templates.{moduleName} import ... 导入</CardDescription>
-        <CardAction className="flex gap-2">
+        <CardAction className="flex flex-wrap justify-end gap-2">
           {template?.id && (
             <Dialog>
               <DialogTrigger
@@ -187,6 +187,7 @@ export function TemplateEditor({ template, templateId, onRemove, onSaved }: Temp
             <Input
               required
               autoComplete="off"
+              className="truncate"
               id="template-name"
               placeholder="例如：ui_helpers"
               value={name}
@@ -199,6 +200,7 @@ export function TemplateEditor({ template, templateId, onRemove, onSaved }: Temp
             <FieldLabel htmlFor="template-description">说明</FieldLabel>
             <Input
               autoComplete="off"
+              className="truncate"
               id="template-description"
               placeholder="可选，描述这个模板的用途"
               value={description}

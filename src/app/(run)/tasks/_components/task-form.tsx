@@ -18,17 +18,19 @@ interface TaskFormProps {
  */
 export function TaskForm({ className, fields, values, onChange }: TaskFormProps) {
   return (
-    <FieldGroup
-      className={cn(
-        '-mx-1 px-1 py-2',
-        'grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-10 gap-y-2',
-        'w-auto shrink scrollbar-thin overflow-x-hidden overflow-y-auto **:data-[slot=field-label]:shrink-0',
-        className
-      )}
-    >
-      {fields.map(item => (
-        <Fields key={item.key} field={item} value={values[item.key]} onChange={onChange} />
-      ))}
-    </FieldGroup>
+    <div className={cn('shrink-0 overflow-hidden rounded-md border bg-muted/40', className)}>
+      <FieldGroup
+        className={cn(
+          'h-full divide-y px-4 *:py-4',
+          'scroll-fade-y scrollbar-thin overflow-y-auto',
+          'grid grid-cols-[repeat(auto-fill,minmax(400px,1fr))] gap-x-16 gap-y-0',
+          '**:data-[slot=field-label]:shrink-0'
+        )}
+      >
+        {fields.map(item => (
+          <Fields key={item.key} field={item} value={values[item.key]} onChange={onChange} />
+        ))}
+      </FieldGroup>
+    </div>
   )
 }
