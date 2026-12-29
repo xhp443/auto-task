@@ -4,7 +4,10 @@
 
 界面用 Next.js（静态导出）+ Tauri，脚本运行时用 Python。
 
-![预览](./screenshots/settings.png)
+<div>
+    <img alt="settings" src="./screenshots/settings.png" width="48%" />
+    <img alt="scripts" src="./screenshots/scripts.png" width="48%" />
+</div>
 
 ## 环境要求
 
