@@ -141,6 +141,8 @@ export function MonacoVscode({
 
         const instance = monaco.editor.create(containerRef.current, {
           automaticLayout: true,
+          // 悬停提示这类溢出浮层用 fixed 定位，才不会被外层的 overflow-hidden 裁掉
+          fixedOverflowWidgets: true,
           ...options,
           model,
           theme: currentTheme
@@ -240,7 +242,7 @@ export function MonacoVscode({
   return (
     <div
       className={cn(
-        'relative h-full min-h-0 *:rounded-[inherit]',
+        'relative h-full min-h-0 overflow-hidden *:rounded-[inherit]',
         !unstyled && [
           'rounded-md border border-input transition-[color,box-shadow]',
           // 'has-[.focused]:border-ring has-[.focused]:ring-3 has-[.focused]:ring-ring/50',
