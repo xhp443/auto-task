@@ -22,6 +22,7 @@ class CaptureMixin(ScriptSupport):
         *,
         method: CaptureMethod | None = None,
         region: Region | None = None,
+        cursor: bool = False,
     ) -> Frame:
         """抓一张目标窗口的画面，供识别或调试使用。
 
@@ -29,8 +30,9 @@ class CaptureMixin(ScriptSupport):
             window: 目标窗口，不传时用脚本的默认窗口。
             method: 临时改用别的截图方式，不传时用设置里的。
             region: 只保留这块比例区域，按画面比例给 `(x, y, width, height)`，取值 0~1。
+            cursor: 是否把鼠标指针一起截进去，默认不截；只有 WGC 支持，DXGI 桌面复制拿不到指针。
         """
-        frame = _capture_hwnd(self._target(window), method=method)
+        frame = _capture_hwnd(self._target(window), method=method, cursor=cursor)
 
         if region is not None:
             frame = frame.cut_region(*region)
@@ -69,6 +71,7 @@ def capture_frame(
     target: WindowInfo | int | None = None,
     *,
     method: CaptureMethod | None = None,
+    cursor: bool = False,
 ) -> Frame:
     """按设置里的截图方式抓一张画面。
 
@@ -77,22 +80,23 @@ def capture_frame(
     Args:
         target: 目标窗口；不传时抓主显示器的整屏画面。
         method: 临时改用别的截图方式，不传时用设置里的。
+        cursor: 是否把鼠标指针一起截进去，默认不截；只有 WGC 支持，DXGI 桌面复制拿不到指针。
     """
     hwnd = None if target is None else handle_of(target)
 
-    return _capture_hwnd(hwnd, method=method)
+    return _capture_hwnd(hwnd, method=method, cursor=cursor)
 
 
-def _capture_hwnd(hwnd: int | None, *, method: CaptureMethod | None = None) -> Frame:
+def _capture_hwnd(hwnd: int | None, *, method: CaptureMethod | None = None, cursor: bool = False) -> Frame:
     source: CaptureMethod = method or current().capture_method
     hdr = False
 
     match source:
         case "wgc":
             if hwnd is None:
-                image, origin, hdr = _wgc.grab_screen()
+                image, origin, hdr = _wgc.grab_screen(cursor)
             else:
-                image, origin, hdr = _wgc.grab(hwnd)
+                image, origin, hdr = _wgc.grab(hwnd, cursor)
         case "dxgi":
             try:
                 if hwnd is None:
@@ -103,9 +107,9 @@ def _capture_hwnd(hwnd: int | None, *, method: CaptureMethod | None = None) -> F
                 # 远程桌面、锁屏等会话里桌面复制不可用，退回 WGC 至少还能抓目标窗口
                 _warn_dxgi(str(error))
                 if hwnd is None:
-                    image, origin, hdr = _wgc.grab_screen()
+                    image, origin, hdr = _wgc.grab_screen(cursor)
                 else:
-                    image, origin, hdr = _wgc.grab(hwnd)
+                    image, origin, hdr = _wgc.grab(hwnd, cursor)
                 source = "wgc"
         case _:
             raise NotImplementedError(f"截图方式 {source} 尚未实现")

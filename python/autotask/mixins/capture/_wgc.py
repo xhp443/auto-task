@@ -94,12 +94,13 @@ class _Capture:
     构造时接管 `item` 的所有权，构造失败也会把它释放掉。
     """
 
-    def __init__(self, item: int, device: str, *, cursor: bool) -> None:
+    def __init__(self, item: int, device: str, *, cursor: bool = False) -> None:
         self._item = item
         self._display = device
         color = _hdr.display_color(device)
         self.size = _item_size(item)
         self.hdr = False
+        self.cursor = cursor
         self._format = _d3d.FORMAT_B8G8R8A8_UNORM
         self._last: np.ndarray | None = None
         self._device = 0
@@ -257,12 +258,15 @@ class _Capture:
         self.size = size
 
 
-def grab_screen() -> tuple[np.ndarray, tuple[int, int], bool]:
-    """抓主显示器的整屏画面，返回 RGB 画面、画面左上角的屏幕坐标与是否来自 HDR。"""
+def grab_screen(cursor: bool = False) -> tuple[np.ndarray, tuple[int, int], bool]:
+    """抓主显示器的整屏画面，返回 RGB 画面、画面左上角的屏幕坐标与是否来自 HDR。
+
+    `cursor` 为 True 时把鼠标指针一起截进去，默认不截。
+    """
     last_error = "没有取到画面"
 
     for _ in range(2):
-        session = _screen_session()
+        session = _screen_session(cursor)
         capture = session.capture
         image = capture.take(_TIMEOUT)
 
@@ -279,8 +283,11 @@ def grab_screen() -> tuple[np.ndarray, tuple[int, int], bool]:
     raise RuntimeError(f"WGC 整屏截图失败：{last_error}")
 
 
-def grab(hwnd: int) -> tuple[np.ndarray, tuple[int, int], bool]:
-    """抓指定窗口句柄的客户区，返回 RGB 画面、画面左上角的屏幕坐标与是否来自 HDR。"""
+def grab(hwnd: int, cursor: bool = False) -> tuple[np.ndarray, tuple[int, int], bool]:
+    """抓指定窗口句柄的客户区，返回 RGB 画面、画面左上角的屏幕坐标与是否来自 HDR。
+
+    `cursor` 为 True 时把鼠标指针一起截进去，默认不截。
+    """
     if win32gui.IsIconic(hwnd):
         raise RuntimeError(f"窗口 {hwnd} 已最小化，WGC 无法截图")
 
@@ -288,7 +295,7 @@ def grab(hwnd: int) -> tuple[np.ndarray, tuple[int, int], bool]:
     last_error = "未知错误"
 
     for _ in range(2):
-        capture = _session(hwnd)
+        capture = _session(hwnd, cursor)
         image = capture.take(_TIMEOUT)
 
         if image is None:
@@ -323,14 +330,14 @@ def close() -> None:
 class WindowStream:
     """录制视频用的持续窗口捕获：一次创建反复取帧，不会因为窗口没刷新而卡住等待。"""
 
-    def __init__(self, hwnd: int) -> None:
+    def __init__(self, hwnd: int, cursor: bool = False) -> None:
         if win32gui.IsIconic(hwnd):
             raise RuntimeError(f"窗口 {hwnd} 已最小化，WGC 无法截图")
 
         self.hwnd = hwnd
 
         try:
-            self._capture = _Capture(_window_item(hwnd), _window_device(hwnd), cursor=False)
+            self._capture = _Capture(_window_item(hwnd), _window_device(hwnd), cursor=cursor)
         except RuntimeError as error:
             raise RuntimeError(f"无法捕获窗口 {hwnd}：{error}") from error
 
@@ -352,8 +359,8 @@ class WindowStream:
 class ScreenStream:
     """录制视频用的持续整屏捕获：复用主显示器的会话，连续取帧不用每次重建。"""
 
-    def __init__(self) -> None:
-        session = _screen_session()
+    def __init__(self, cursor: bool = False) -> None:
+        session = _screen_session(cursor)
         self.origin = session.origin
         self.size = session.capture.size
         self.hdr = session.capture.hdr
@@ -376,14 +383,15 @@ _sessions: dict[int, _Capture] = {}
 _screen: _Screen | None = None
 
 
-def _session(hwnd: int) -> _Capture:
+def _session(hwnd: int, cursor: bool = False) -> _Capture:
     capture = _sessions.get(hwnd)
 
-    if capture is not None:
+    # 是否截指针是建会话时定下的，换了设置就重建一个，运行中切换系统不一定马上出新画面
+    if capture is not None and capture.cursor == cursor:
         return capture
 
     _drop(hwnd)
-    capture = _Capture(_window_item(hwnd), _window_device(hwnd), cursor=True)
+    capture = _Capture(_window_item(hwnd), _window_device(hwnd), cursor=cursor)
     _sessions[hwnd] = capture
 
     return capture
@@ -396,16 +404,16 @@ def _drop(hwnd: int) -> None:
         capture.close()
 
 
-def _screen_session() -> _Screen:
+def _screen_session(cursor: bool = False) -> _Screen:
     global _screen
 
-    if _screen is not None:
+    if _screen is not None and _screen.capture.cursor == cursor:
         return _screen
 
     _drop_screen()
     monitor = _primary_monitor()
     origin, _size, name = _monitor_bounds(monitor)
-    _screen = _Screen(capture=_Capture(_monitor_item(monitor), name, cursor=True), origin=origin)
+    _screen = _Screen(capture=_Capture(_monitor_item(monitor), name, cursor=cursor), origin=origin)
 
     return _screen
 
