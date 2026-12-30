@@ -72,9 +72,7 @@ def capture_frame(
 ) -> Frame:
     """按设置里的截图方式抓一张画面。
 
-    两种方式都能抓 HDR 显示器：
-        - WGC 由系统转成 8 位 SDR 输出。
-        - DXGI 读取原生 HDR 像素后在这里做 tone mapping。
+    两种方式都能抓 HDR 显示器：抓到原生 HDR 画面后按显示器的 SDR 白电平转成 8 位 sRGB，WGC 用 FP16 帧池，DXGI 用桌面复制出来的 FP16 纹理。
 
     Args:
         target: 目标窗口；不传时抓主显示器的整屏画面。
@@ -92,9 +90,9 @@ def _capture_hwnd(hwnd: int | None, *, method: CaptureMethod | None = None) -> F
     match source:
         case "wgc":
             if hwnd is None:
-                image, origin = _wgc.grab_screen()
+                image, origin, hdr = _wgc.grab_screen()
             else:
-                image, origin = _wgc.grab(hwnd)
+                image, origin, hdr = _wgc.grab(hwnd)
         case "dxgi":
             try:
                 if hwnd is None:
@@ -105,9 +103,9 @@ def _capture_hwnd(hwnd: int | None, *, method: CaptureMethod | None = None) -> F
                 # 远程桌面、锁屏等会话里桌面复制不可用，退回 WGC 至少还能抓目标窗口
                 _warn_dxgi(str(error))
                 if hwnd is None:
-                    image, origin = _wgc.grab_screen()
+                    image, origin, hdr = _wgc.grab_screen()
                 else:
-                    image, origin = _wgc.grab(hwnd)
+                    image, origin, hdr = _wgc.grab(hwnd)
                 source = "wgc"
         case _:
             raise NotImplementedError(f"截图方式 {source} 尚未实现")

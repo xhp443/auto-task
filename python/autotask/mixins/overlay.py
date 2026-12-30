@@ -343,7 +343,7 @@ def _screen_bounds() -> tuple[int, int, int, int]:
 
 
 def _blurred_window_pixels(handle: int, region: Region, radius: float) -> tuple[int, int, int, int, bytes]:
-    image, origin = _wgc.grab(handle)
+    image, origin, _hdr_frame = _wgc.grab(handle)
     window_height, window_width = image.shape[:2]
     x, y, width, height = _ratio_to_pixels(region, window_width, window_height)
 

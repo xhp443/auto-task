@@ -55,7 +55,7 @@ impl InputMethod {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CaptureMethod {
-    /// 用 wgc_python 抓目标窗口客户区
+    /// Windows Graphics Capture，抓目标窗口客户区
     Wgc,
     /// Desktop Duplication，抓目标窗口所在显示器
     Dxgi,

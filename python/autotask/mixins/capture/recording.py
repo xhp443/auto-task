@@ -12,7 +12,7 @@ import win32api
 import win32gui
 
 from ...utils.config import CaptureMethod, current
-from ...utils.window import WindowInfo, client_rect, describe, frame_bounds, handle_of
+from ...utils.window import WindowInfo, client_rect, frame_bounds, handle_of
 from . import _dxgi, _wgc
 from .base import _warn_dxgi
 
@@ -86,7 +86,7 @@ class VideoCapture:
             self._stream = stream
             self._process = self._screen_frame
         else:
-            stream = _wgc.WindowStream(describe(hwnd))
+            stream = _wgc.WindowStream(hwnd)
             self._window = hwnd
             self._stream = stream
             self._process = self._window_frame
@@ -99,6 +99,7 @@ class VideoCapture:
 
             self.origin, self.width, self.height = box
 
+        self.hdr = stream.hdr
         self._last = self._read(1.0)
 
         if self._last is None:
@@ -140,17 +141,17 @@ class VideoCapture:
 
         return self._stream.take(self._process, timeout)
 
-    def _screen_frame(self, bgra: np.ndarray) -> np.ndarray | None:
+    def _screen_frame(self, image: np.ndarray) -> np.ndarray | None:
         """整屏画面尺寸和显示器一致才用，分辨率变了就跳过这一帧。"""
-        height, width = bgra.shape[:2]
+        height, width = image.shape[:2]
 
         if (width, height) != (self.width, self.height):
             return None
 
-        return _shrink_bgr(bgra, self.max_width)
+        return _shrink_rgb(image, self.max_width)
 
-    def _window_frame(self, bgra: np.ndarray) -> np.ndarray | None:
-        """按窗口客户区裁剪 WGC 画面；尺寸对不上（窗口正在拖动缩放）就跳过这一帧。"""
+    def _window_frame(self, image: np.ndarray) -> np.ndarray | None:
+        """按窗口客户区裁剪画面；尺寸对不上（窗口正在拖动缩放）就跳过这一帧。"""
         hwnd = self._window
 
         if hwnd is None:
@@ -168,15 +169,15 @@ class VideoCapture:
         if offset_x < 0 or offset_y < 0:
             return None
 
-        if bgra.shape[1] != bounds[2] - bounds[0] or bgra.shape[0] != bounds[3] - bounds[1]:
+        if image.shape[1] != bounds[2] - bounds[0] or image.shape[0] != bounds[3] - bounds[1]:
             return None
 
-        client = bgra[offset_y : offset_y + height, offset_x : offset_x + width]
+        client = image[offset_y : offset_y + height, offset_x : offset_x + width]
 
         if client.shape[0] != height or client.shape[1] != width:
             return None
 
-        return _shrink_bgr(client, self.max_width)
+        return _shrink_rgb(client, self.max_width)
 
     def _window_box(self) -> tuple[tuple[int, int], int, int] | None:
         hwnd = self._window
@@ -190,17 +191,6 @@ class VideoCapture:
             return None
 
         return (left, top), right - left, bottom - top
-
-
-def _shrink_bgr(bgra: np.ndarray, max_width: int) -> np.ndarray:
-    """BGRA 画面转成 BGR 并缩到 `max_width` 以内，返回连续的 BGR 数组。"""
-    image = cv2.cvtColor(bgra, cv2.COLOR_BGRA2BGR)
-    height, width = image.shape[:2]
-
-    if width <= max_width:
-        return image
-
-    return cv2.resize(image, _scaled(width, height, max_width), interpolation=cv2.INTER_AREA)
 
 
 def _shrink_rgb(image: np.ndarray, max_width: int) -> np.ndarray:

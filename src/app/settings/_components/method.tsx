@@ -43,8 +43,8 @@ const INPUT_OPTIONS: readonly MethodOption<Invoke.InputMethod>[] = [
 ]
 
 const CAPTURE_OPTIONS: readonly MethodOption<Invoke.CaptureMethod>[] = [
-  { description: '捕获目标窗口客户区，窗口被遮挡也能截，HDR 显示器由系统转成 SDR', title: 'WGC', value: 'wgc' },
-  { description: '桌面复制，抓目标窗口所在显示器，速度最快，直接抓 HDR 画面后转成 SDR', title: 'DXGI', value: 'dxgi' }
+  { description: '捕获目标窗口客户区，窗口被遮挡也能截，HDR 画面按系统 SDR 亮度还原', title: 'WGC', value: 'wgc' },
+  { description: '桌面复制，抓目标窗口所在显示器，速度最快，HDR 画面按系统 SDR 亮度还原', title: 'DXGI', value: 'dxgi' }
 ]
 
 interface MethodProps {

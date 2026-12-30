@@ -24,7 +24,6 @@ dependencies = [
     { name = "pywin32" },
     { name = "rapidocr" },
     { name = "ruff" },
-    { name = "wgc-python" },
 ]
 
 [package.metadata]
@@ -41,7 +40,6 @@ requires-dist = [
     { name = "pywin32", specifier = ">=312" },
     { name = "rapidocr", specifier = ">=3.10.1" },
     { name = "ruff" },
-    { name = "wgc-python", specifier = ">=2.1.2" },
 ]
 
 [[package]]
@@ -904,19 +902,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz", hash = "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95", size = 538743, upload-time = "2026-12-15T06:58:42.355Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl", hash = "sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435", size = 137362, upload-time = "2026-12-15T06:58:41.065Z" },
-]
-
-[[package]]
-name = "wgc-python"
-version = "2.1.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy" },
-    { name = "opencv-python" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/75/22/0625cb4180f4f6714701268036517d5743658e9a691fed41e6527903f0a2/wgc_python-2.1.2.tar.gz", hash = "sha256:d521f194491b0b9079ad67848c4b7cf712d1812628519ed7ff01fcf7b7f2b4fa", size = 188499, upload-time = "2026-10-25T12:11:57.715Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/86/94b5ebb652043c46286b94df2160681f69f9db464024409ab146e8a7f50a/wgc_python-2.1.2-py3-none-any.whl", hash = "sha256:e5b96e5dc01b97e4ec6fdad33c71cb494278bc58b73371b28eceaa99111385cb", size = 177279, upload-time = "2026-10-25T12:11:56.336Z" },
 ]
 
 [[package]]
