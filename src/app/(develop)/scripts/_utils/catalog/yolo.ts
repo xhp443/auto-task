@@ -60,7 +60,7 @@ export const YOLO_CATEGORY: FunctionCategory = {
         YOLO_TARGET_FIELD,
         { default: 0.25, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
-        { default: 'boxes', description: 'Box 列表，按置信度降序', key: 'assign', label: '保存到变量', type: 'text' }
+        { default: 'boxes', description: 'Box 列表，按置信度降序', key: 'assign', label: '保存到变量', required: true, type: 'text' }
       ]
     },
     {

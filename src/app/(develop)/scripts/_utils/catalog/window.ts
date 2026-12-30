@@ -21,7 +21,7 @@ export const WINDOW_CATEGORY: FunctionCategory = {
       fields: [
         { key: 'text', label: '标题文本', placeholder: '例如：记事本', required: true, type: 'text' },
         { key: 'regex', label: '使用正则', type: 'boolean' },
-        { default: 'window', key: 'assign', label: '保存到变量', type: 'text' }
+        { default: 'window', key: 'assign', label: '保存到变量', required: true, type: 'text' }
       ]
     },
     {
@@ -33,7 +33,7 @@ export const WINDOW_CATEGORY: FunctionCategory = {
       fields: [
         { key: 'text', label: '标题文本', placeholder: '例如：Chrome', required: true, type: 'text' },
         { key: 'regex', label: '使用正则', type: 'boolean' },
-        { default: 'windows', key: 'assign', label: '保存到变量', type: 'text' }
+        { default: 'windows', key: 'assign', label: '保存到变量', required: true, type: 'text' }
       ]
     },
     {

@@ -15,7 +15,7 @@ export const OCR_CATEGORY: FunctionCategory = {
     {
       buildCode: '{assign} = self.ocr(region={region})',
       description: '识别区域内的全部文字及对应坐标，默认识别整个窗口',
-      fields: [REGION_FIELD, { default: 'texts', key: 'assign', label: '保存到变量', type: 'text' }],
+      fields: [REGION_FIELD, { default: 'texts', key: 'assign', label: '保存到变量', required: true, type: 'text' }],
       id: 'vision.ocr',
       keywords: ['ocr', 'text', '文字', '识别'],
       name: '文字识别'
@@ -37,7 +37,7 @@ export const OCR_CATEGORY: FunctionCategory = {
         },
         { default: 0.8, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
-        { default: 'texts', key: 'assign', label: '保存到变量', type: 'text' }
+        { default: 'texts', key: 'assign', label: '保存到变量', required: true, type: 'text' }
       ]
     },
     {

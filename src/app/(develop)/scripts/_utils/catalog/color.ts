@@ -75,7 +75,7 @@ export const COLOR_CATEGORY: FunctionCategory = {
         COLOR_FIELD,
         COLOR_THRESHOLD_FIELD,
         REGION_FIELD,
-        { default: 'color_boxes', description: 'Box 列表，按面积从大到小', key: 'assign', label: '保存到变量', type: 'text' }
+        { default: 'color_boxes', description: 'Box 列表，按面积从大到小', key: 'assign', label: '保存到变量', required: true, type: 'text' }
       ]
     },
     {

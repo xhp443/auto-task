@@ -73,7 +73,7 @@ export const FLOW_CATEGORY: FunctionCategory = {
       name: '子进程',
       fields: [
         { key: 'body', label: '执行代码', placeholder: '例如：self.combat.run()', required: true, type: 'text' },
-        { default: 'process', key: 'assign', label: '保存到变量', type: 'text' }
+        { default: 'process', key: 'assign', label: '保存到变量', required: true, type: 'text' }
       ]
     }
   ]
