@@ -129,7 +129,7 @@ class _Capture:
         deadline = time.perf_counter() + (timeout if self._last is None else min(timeout, _SETTLE))
 
         while True:
-            frame = _next_frame(self._pool)
+            frame, count = _latest_frame(self._pool)
 
             if frame:
                 try:
@@ -140,7 +140,10 @@ class _Capture:
                 if image is not None:
                     self._last = image
 
-                    return image
+                    # 帧池里攒了不止一帧，说明之前漏掉了画面：刚放掉的那帧可能已经是旧的，
+                    # 等系统把最新的送过来再看
+                    if count == 1:
+                        return image
 
             if time.perf_counter() >= deadline:
                 return self._last
@@ -596,7 +599,7 @@ def _set_session_options(session: int, cursor: bool) -> None:
 
 
 def _next_frame(pool: int) -> int:
-    """取帧池里的最新一帧；画面没变化时返回 0。"""
+    """取帧池里排在最前面的一帧；没有画面时返回 0。"""
     frame = c_void_p()
     hr = _com.call(pool, _POOL_TRY_GET_NEXT_FRAME, (POINTER(c_void_p),), byref(frame))
 
@@ -604,6 +607,25 @@ def _next_frame(pool: int) -> int:
         return 0
 
     return frame.value or 0
+
+
+def _latest_frame(pool: int) -> tuple[int, int]:
+    """取帧池里最新的一帧，更早的都直接放掉；返回（帧, 攒了几帧）。
+
+    帧池本身是个队列，平时没人取时画面会攒在里面，只拿一帧会拿到很久以前的画面。
+    """
+    latest = 0
+    count = 0
+
+    while True:
+        frame = _next_frame(pool)
+
+        if not frame:
+            return latest, count
+
+        _com.release(latest)
+        latest = frame
+        count += 1
 
 
 def _texture_of(surface: int) -> int:
