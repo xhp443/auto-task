@@ -203,7 +203,8 @@ export default function Page() {
             <TaskForm
               key={selected.id}
               className={cn('max-h-full', {
-                'max-h-1/3': showOutput
+                'max-h-1/3': showOutput,
+                'xl:w-1/2 xl:*:data-[slot=field-group]:grid-cols-1': selected.fields.length === 1
               })}
               fields={selected.fields}
               values={selectedValues}
