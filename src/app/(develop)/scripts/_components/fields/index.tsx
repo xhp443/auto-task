@@ -10,7 +10,9 @@ import { Number } from './number'
 import { Point } from './point'
 import { Region } from './region'
 import { Select } from './select'
+import { Separator } from './separator'
 import { Text } from './text'
+import { Window } from './window'
 
 interface FieldsProps {
   field: ScriptField
@@ -37,8 +39,12 @@ export function Fields({ field }: FieldsProps) {
       return <Region field={field} />
     case 'select':
       return <Select field={field} />
+    case 'separator':
+      return <Separator field={field} />
     case 'text':
       return <Text field={field} />
+    case 'window':
+      return <Window field={field} />
     default:
       return <Default field={field} />
   }

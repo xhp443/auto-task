@@ -1,4 +1,4 @@
-import type { ReginField, TextField } from '../../_components/fields/types'
+import type { ReginField, SeparatorField, TextField } from '../../_components/fields/types'
 
 /**
  * 「保存到变量」字段，用于代码模板里 `{assign}` 位于表达式前面的情况：填写时替换成 `变量名 = `，留空时不保存返回值
@@ -28,4 +28,15 @@ export const REGION_FIELD: ReginField = {
   key: 'region',
   label: '识别区域（比例 0~1）',
   type: 'regin'
+}
+
+/**
+ * 分割线字段
+ */
+export function separatorField({ key, label }: { key: number; label: string } = { key: 0, label: '' }): SeparatorField {
+  return {
+    key: `separator_${key}`,
+    label,
+    type: 'separator'
+  }
 }

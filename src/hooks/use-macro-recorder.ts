@@ -7,8 +7,10 @@ import { useImmer } from 'use-immer'
 import { useShallow } from 'zustand/shallow'
 
 import { useLocalStore } from '@/store/local'
-import { fileMetadata, listPickWindows, startMacroPlayback, startMacroRecording, stopMacroPlayback, stopMacroRecording } from '@/utils/invoke'
+import { fileMetadata, startMacroPlayback, startMacroRecording, stopMacroPlayback, stopMacroRecording } from '@/utils/invoke'
 import { isTauriRuntime } from '@/utils/tauri'
+
+import { usePickWindows } from './use-pick-windows'
 
 const EVENT_STARTED = 'macro://started'
 const EVENT_RECORDED = 'macro://recorded'
@@ -52,12 +54,6 @@ interface RecordState {
   stopping: boolean
 }
 
-interface WindowsState {
-  list: Invoke.PickWindow[]
-  loaded: boolean
-  loading: boolean
-}
-
 const IDLE_RECORD: RecordState = { armed: false, info: null, recording: false, starting: false, stopping: false }
 const IDLE_PLAY: PlayState = { armed: false, info: null, playing: false, starting: false, stopping: false }
 
@@ -65,13 +61,14 @@ const IDLE_PLAY: PlayState = { armed: false, info: null, playing: false, startin
  * 键鼠与画面录制：开始后同时录制屏幕帧和键鼠事件，停止后返回可编辑的事件列表。
  */
 export function useMacroRecorder() {
-  const [windowsState, updateWindows] = useImmer<WindowsState>({ list: [], loaded: false, loading: false })
   const [recordState, updateRecord] = useImmer<RecordState>(IDLE_RECORD)
   const [playState, updatePlay] = useImmer<PlayState>(IDLE_PLAY)
 
   const activeRef = React.useRef(false)
   const playActiveRef = React.useRef(false)
   const toastIdRef = React.useRef<number | string | undefined>(undefined)
+
+  const { error: windowsError, loaded: windowsLoaded, loading: windowsLoading, refresh: reloadWindows, windows } = usePickWindows()
 
   const {
     recorder,
@@ -81,8 +78,8 @@ export function useMacroRecorder() {
   const { events, result } = recorder
 
   const sources = React.useMemo<MacroSource[]>(
-    () => [SCREEN_SOURCE, ...windowsState.list.map(window => ({ handle: window.handle, label: window.title }))],
-    [windowsState.list]
+    () => [SCREEN_SOURCE, ...windows.map(window => ({ handle: window.handle, label: window.title }))],
+    [windows]
   )
 
   // 录制视频放在临时目录里，退出或下次启动会被清理，视频没了就丢掉这份录制结果
@@ -111,49 +108,13 @@ export function useMacroRecorder() {
     toastIdRef.current = undefined
   }, [])
 
-  const refreshWindows = React.useCallback(async () => {
-    if (!isTauriRuntime()) return
-
-    updateWindows(draft => {
-      draft.loading = true
-    })
-
-    try {
-      const list = await listPickWindows()
-
-      updateWindows(draft => {
-        draft.list = list
-        draft.loaded = true
-        draft.loading = false
-      })
-    } catch (error) {
-      updateWindows(draft => {
-        draft.loading = false
-      })
-      toast.error(String(error))
-    }
-  }, [updateWindows])
+  const refreshWindows = React.useCallback(() => reloadWindows(), [reloadWindows])
 
   React.useEffect(() => {
-    if (!isTauriRuntime()) return
-
-    let cancelled = false
-
-    listPickWindows()
-      .then(list => {
-        if (cancelled) return
-
-        updateWindows(draft => {
-          draft.list = list
-          draft.loaded = true
-        })
-      })
-      .catch(noop)
-
-    return () => {
-      cancelled = true
+    if (windowsError) {
+      toast.error(String(windowsError))
     }
-  }, [updateWindows])
+  }, [windowsError])
 
   React.useEffect(() => {
     if (!isTauriRuntime()) return
@@ -475,6 +436,10 @@ export function useMacroRecorder() {
     startPlayback,
     stop,
     stopPlayback,
-    windows: windowsState
+    windows: {
+      list: windows,
+      loaded: windowsLoaded,
+      loading: windowsLoading
+    }
   }
 }

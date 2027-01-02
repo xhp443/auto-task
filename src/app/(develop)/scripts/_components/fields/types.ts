@@ -88,8 +88,30 @@ export interface TextField extends FieldBase<'text'> {
   placeholder?: string
 }
 
+export interface WindowField extends FieldBase<'window'> {
+  default?: string
+  placeholder?: string
+}
+
+export interface SeparatorField extends Omit<FieldBase<'separator'>, 'label'> {
+  default?: never
+  key: `separator_${string}`
+  label?: string
+}
+
 export type ScriptField =
-  BooleanField | ColorField | FileField | ImageField | KeyField | NumberField | PointField | ReginField | SelectField | TextField
+  | BooleanField
+  | ColorField
+  | FileField
+  | ImageField
+  | KeyField
+  | NumberField
+  | PointField
+  | ReginField
+  | SelectField
+  | SeparatorField
+  | TextField
+  | WindowField
 
 export interface FieldProps<T extends ScriptField['type']> {
   field: Extract<ScriptField, { type: T }>

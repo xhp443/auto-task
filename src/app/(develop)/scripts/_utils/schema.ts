@@ -102,6 +102,7 @@ function createFieldSchema(field: ScriptField): z.ZodType {
     }
 
     case 'text':
+    case 'window':
       return createStringSchema(field, `请填写${field.label}`)
 
     default:

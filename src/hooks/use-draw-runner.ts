@@ -7,9 +7,10 @@ import { listen } from '@tauri-apps/api/event'
 import { noop } from 'es-toolkit'
 import { useImmer } from 'use-immer'
 
-import { createRunId, listPickWindows, pickDrawImages, pickDrawOnnx, startDraw, stopDraw } from '@/utils/invoke'
+import { createRunId, pickDrawImages, pickDrawOnnx, startDraw, stopDraw } from '@/utils/invoke'
 import { isTauriRuntime } from '@/utils/tauri'
 
+import { usePickWindows } from './use-pick-windows'
 import { describeExit, MAX_SCRIPT_LOGS } from './use-script-runner'
 
 export type DrawColor = [number, number, number]
@@ -41,7 +42,6 @@ const EVENT_EXIT = 'draw://exit'
  */
 export function useDrawRunner() {
   const [running, setRunning] = React.useState(false)
-  const [windows, setWindows] = React.useState<Invoke.PickWindow[]>([])
 
   const [logs, setLogs] = useImmer<ScriptLogEntry[]>([])
 
@@ -49,6 +49,8 @@ export function useDrawRunner() {
   const runIdRef = React.useRef<null | string>(null)
   const mountedRef = React.useRef(true)
   const lastRunRef = React.useRef<null | { colorMatch?: DrawColorMatch; mode: DrawMode; paths: string[]; pattern?: string }>(null)
+
+  const { error: windowsError, refresh: reloadWindows, windows } = usePickWindows()
 
   const append = React.useCallback(
     (stream: ScriptLogStream, text: string) => {
@@ -103,21 +105,13 @@ export function useDrawRunner() {
     }
   }, [append])
 
-  const refreshWindows = React.useCallback(async () => {
-    if (!isTauriRuntime()) return
-
-    try {
-      setWindows(await listPickWindows())
-    } catch (error) {
-      append('stderr', String(error))
-    }
-  }, [append])
+  const refreshWindows = React.useCallback(() => reloadWindows(), [reloadWindows])
 
   React.useEffect(() => {
-    if (!isTauriRuntime()) return
-
-    void listPickWindows().then(setWindows).catch(noop)
-  }, [])
+    if (windowsError) {
+      append('stderr', String(windowsError))
+    }
+  }, [append, windowsError])
 
   const run = React.useCallback(
     async (mode: DrawMode, paths: string[], pattern?: string, target?: null | number, colorMatch?: DrawColorMatch) => {

@@ -56,7 +56,10 @@ export function ScriptForm({ script, onSubmit }: ScriptFormProps) {
         <DialogDescription>{script.description}</DialogDescription>
       </DialogHeader>
 
-      <FieldGroup ref={containerRef} className="-mx-1 no-scrollbar max-h-[min(calc(100vh-20rem),550px)] scroll-fade-y overflow-y-auto px-1 py-2">
+      <FieldGroup
+        ref={containerRef}
+        className="-mx-1 no-scrollbar max-h-[min(calc(100vh-20rem),550px)] scroll-fade-y overflow-x-clip overflow-y-auto px-1 py-2"
+      >
         <FormProvider {...form}>
           {script.fields.map((fields, index) => {
             if (Array.isArray(fields)) {

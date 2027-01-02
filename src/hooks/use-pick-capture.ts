@@ -7,8 +7,10 @@ import { toast } from 'sonner'
 import { useShallow } from 'zustand/shallow'
 
 import { useLocalStore } from '@/store/local'
-import { capturePick, listPickWindows, pickRecordFrame } from '@/utils/invoke'
+import { capturePick, pickRecordFrame } from '@/utils/invoke'
 import { isTauriRuntime } from '@/utils/tauri'
+
+import { usePickWindows } from './use-pick-windows'
 
 export interface PickSource {
   handle: number
@@ -26,8 +28,6 @@ interface UsePickCaptureOptions {
  * 截图来源与当前截图的状态：加载窗口列表，切换来源或刷新时重新截图，并管理录屏帧的切换。
  */
 export function usePickCapture({ open = true, source = 'pick' }: UsePickCaptureOptions) {
-  const [windows, setWindows] = React.useState<Invoke.PickWindow[]>([])
-  const [windowsLoading, setWindowsLoading] = React.useState(false)
   const [capture, setCapture] = React.useState<Invoke.PickCapture | null>(null)
   const [capturing, setCapturing] = React.useState(false)
   const [error, setError] = React.useState<null | string>(null)
@@ -38,6 +38,8 @@ export function usePickCapture({ open = true, source = 'pick' }: UsePickCaptureO
 
   const frameRequestRef = React.useRef(0)
   const loadedFrameRef = React.useRef(0)
+
+  const { error: windowsError, loaded: windowsLoaded, loading: windowsLoading, windows } = usePickWindows(open)
 
   const { setWindowHandle: setStoredSourceHandle, windowHandles } = useLocalStore(
     useShallow(state => pick(state, ['setWindowHandle', 'windowHandles']))
@@ -69,12 +71,10 @@ export function usePickCapture({ open = true, source = 'pick' }: UsePickCaptureO
   const reset = () => {
     const desktop = isTauriRuntime()
 
-    setWindows([])
     setCapture(null)
     setError(desktop ? null : '截图只能在桌面端使用')
     setRefreshKey(0)
     setCapturing(desktop && sourceHandle !== undefined)
-    setWindowsLoading(desktop)
     clearRecording()
   }
 
@@ -195,12 +195,10 @@ export function usePickCapture({ open = true, source = 'pick' }: UsePickCaptureO
 
     const desktop = isTauriRuntime()
 
-    setWindows([])
     setCapture(null)
     setError(desktop ? null : '截图只能在桌面端使用')
     setRefreshKey(0)
     setCapturing(desktop && sourceHandle !== undefined)
-    setWindowsLoading(desktop)
     clearRecording()
   })
 
@@ -209,39 +207,26 @@ export function usePickCapture({ open = true, source = 'pick' }: UsePickCaptureO
     resetOnOpen(open)
   }, [open])
 
-  const onWindowsLoaded = React.useEffectEvent((list: Invoke.PickWindow[]) => {
-    setWindows(list)
-
+  const checkSource = React.useEffectEvent((list: Invoke.PickWindow[]) => {
     // 上次记录的窗口已经不在了，清掉选中让用户重新选
     if (sourceHandle !== undefined && !list.some(window => window.handle === sourceHandle)) {
       clearSelection()
     }
   })
 
-  // 打开时刷新窗口列表
+  // 打开且窗口列表就绪后，检查上次记录的窗口是否还在
   React.useEffect(() => {
-    if (!open || !isTauriRuntime()) return
+    if (!open || !windowsLoaded) return
 
-    let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    checkSource(windows)
+  }, [open, windows, windowsLoaded])
 
-    listPickWindows()
-      .then(list => {
-        if (cancelled) return
-        onWindowsLoaded(list)
-      })
-      .catch(listError => {
-        if (cancelled) return
-        toast.error(String(listError))
-      })
-      .finally(() => {
-        if (cancelled) return
-        setWindowsLoading(false)
-      })
-
-    return () => {
-      cancelled = true
+  React.useEffect(() => {
+    if (windowsError) {
+      toast.error(String(windowsError))
     }
-  }, [open])
+  }, [windowsError])
 
   // 打开、切换窗口或点刷新时按设置重新截图
   React.useEffect(() => {
