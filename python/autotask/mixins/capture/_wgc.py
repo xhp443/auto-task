@@ -24,7 +24,7 @@ from . import _com, _d3d, _hdr
 _TIMEOUT = 1.0
 # 已经有画面时最多再等这么久：新画面还在路上就等到了，没有就是画面没变、复用上一帧
 _SETTLE = 0.05
-# 帧池里放几帧，文档要求至少 2
+# 帧池里放几帧，文档要求至少 2；攒满以后没人取，系统会把新画面丢掉
 _BUFFERS = 2
 # 轮询取帧的间隔
 _POLL = 0.002
@@ -121,34 +121,114 @@ class _Capture:
             self.close()
             raise
 
-    def take(self, timeout: float) -> np.ndarray | None:
-        """取一帧画面，返回 H×W×3 的 8 位 RGB；还没有画面时返回 None。
+    @property
+    def closed(self) -> bool:
+        """捕获已经关闭，不能再取帧。"""
+        return self._item == 0
 
-        timeout 是等新画面的最长时间；已经有画面时最多再等 `_SETTLE` 秒，等不到就当画面没变化，复用上一帧。
+    def take(self, timeout: float) -> np.ndarray | None:
+        """连续取帧用（录屏）：取帧池里最新的一帧画面，返回 H×W×3 的 8 位 RGB；还没有画面时返回 None。
+
+        `timeout` 是等新画面的最长时间；已经有画面时最多再等 `_SETTLE` 秒，等不到就当画面没变化，复用上一帧。
         """
         deadline = time.perf_counter() + (timeout if self._last is None else min(timeout, _SETTLE))
 
         while True:
-            frame, count = _latest_frame(self._pool)
+            frame, _ = _latest_frame(self._pool)
 
             if frame:
-                try:
-                    image = self._image(frame)
-                finally:
-                    _com.release(frame)
+                image = self._read_frame(frame)
 
                 if image is not None:
                     self._last = image
-
-                    # 帧池里攒了不止一帧，说明之前漏掉了画面：刚放掉的那帧可能已经是旧的，
-                    # 等系统把最新的送过来再看
-                    if count == 1:
-                        return image
+                    return image
 
             if time.perf_counter() >= deadline:
                 return self._last
 
             time.sleep(_POLL)
+
+    def snapshot(self, timeout: float) -> np.ndarray | None:
+        """一次性截图用：抓一张当前画面，返回 H×W×3 的 8 位 RGB；等不到画面时返回 None。
+
+        和 `self.take` 不同，这里返回的必须是调用之后的画面：帧池里之前攒下的不算数，帧池攒满以后系统会把新画面丢掉，攒下的帧可能早就不是当前画面了。
+        """
+        deadline = time.perf_counter() + timeout
+
+        latest, count = _latest_frame(self._pool)
+
+        if count >= _BUFFERS:
+            # 帧池满过，中间有画面被系统丢掉了，攒下的帧已经不可信：丢掉它们等系统再送一帧；
+            # 画面不动了就不会再有新帧，等不到就重建会话重新抓
+            _com.release(latest)
+            image = self._wait_new_frame(time.perf_counter() + _SETTLE)
+
+            if image is not None:
+                self._last = image
+                return image
+
+            self._last = None
+            self._restart()
+        elif latest:
+            # 帧池没满，攒下的最后一帧就是画面最新的状态
+            image = self._read_frame(latest)
+
+            if image is not None:
+                self._last = image
+                return image
+
+        # 画面没变化时不会有新帧：有上一帧可退回就只等一小会儿，没有时等到 timeout
+        if self._last is not None:
+            image = self._wait_new_frame(min(time.perf_counter() + _SETTLE, deadline))
+        else:
+            image = self._wait_new_frame(deadline)
+
+        if image is not None:
+            self._last = image
+            return image
+
+        return self._last
+
+    def _wait_new_frame(self, until: float) -> np.ndarray | None:
+        """等系统送来一帧新画面，最多等到 `until`；等到了返回画面，等不到返回 None。"""
+        while True:
+            frame = _next_frame(self._pool)
+
+            if frame:
+                image = self._read_frame(frame)
+
+                if image is not None:
+                    return image
+
+            if time.perf_counter() >= until:
+                return None
+
+            time.sleep(_POLL)
+
+    def _read_frame(self, frame: int) -> np.ndarray | None:
+        """把一帧读成 RGB 并释放帧，窗口正在改尺寸时重建帧池并返回 None。"""
+        try:
+            return self._image(frame)
+        finally:
+            _com.release(frame)
+
+    def _restart(self) -> None:
+        """重建帧池与捕获会话：丢掉攒下的画面，按最新尺寸重新开始捕获。"""
+        _com.release(self._session)
+        _com.release(self._pool)
+        self._session = 0
+        self._pool = 0
+        self._last = None
+
+        try:
+            self.size = _item_size(self._item)
+            self.hdr = False
+            self._pool = self._new_pool(_hdr.display_color(self._display).hdr)
+            self._session = self._new_session(self.cursor)
+            _com.check(_com.call(self._session, _SESSION_START, ()), "窗口捕获失败：StartCapture")
+        except Exception:
+            self.close()
+            raise
 
     def close(self) -> None:
         """结束捕获，释放帧池与 D3D 设备。"""
@@ -259,6 +339,8 @@ class _Capture:
             "窗口捕获失败：Recreate",
         )
         self.size = size
+        # 尺寸变了，上一帧不能再用
+        self._last = None
 
 
 def grab_screen(cursor: bool = False) -> tuple[np.ndarray, tuple[int, int], bool]:
@@ -271,7 +353,7 @@ def grab_screen(cursor: bool = False) -> tuple[np.ndarray, tuple[int, int], bool
     for _ in range(2):
         session = _screen_session(cursor)
         capture = session.capture
-        image = capture.take(_TIMEOUT)
+        image = capture.snapshot(_TIMEOUT)
 
         if image is None:
             last_error = "没有取到画面（显示器可能锁屏或正在切换分辨率）"
@@ -299,7 +381,7 @@ def grab(hwnd: int, cursor: bool = False) -> tuple[np.ndarray, tuple[int, int], 
 
     for _ in range(2):
         capture = _session(hwnd, cursor)
-        image = capture.take(_TIMEOUT)
+        image = capture.snapshot(_TIMEOUT)
 
         if image is None:
             last_error = "没有取到画面（窗口可能已最小化或被销毁）"
@@ -390,7 +472,7 @@ def _session(hwnd: int, cursor: bool = False) -> _Capture:
     capture = _sessions.get(hwnd)
 
     # 是否截指针是建会话时定下的，换了设置就重建一个，运行中切换系统不一定马上出新画面
-    if capture is not None and capture.cursor == cursor:
+    if capture is not None and capture.cursor == cursor and not capture.closed:
         return capture
 
     _drop(hwnd)
@@ -410,7 +492,7 @@ def _drop(hwnd: int) -> None:
 def _screen_session(cursor: bool = False) -> _Screen:
     global _screen
 
-    if _screen is not None and _screen.capture.cursor == cursor:
+    if _screen is not None and _screen.capture.cursor == cursor and not _screen.capture.closed:
         return _screen
 
     _drop_screen()
@@ -612,7 +694,8 @@ def _next_frame(pool: int) -> int:
 def _latest_frame(pool: int) -> tuple[int, int]:
     """取帧池里最新的一帧，更早的都直接放掉；返回（帧, 攒了几帧）。
 
-    帧池本身是个队列，平时没人取时画面会攒在里面，只拿一帧会拿到很久以前的画面。
+    帧池本身是个队列，平时没人取时画面会攒在里面，只拿一帧会拿到很久以前的画面；
+    攒满以后系统会把新画面丢掉，所以攒满时要当作画面已经不可信。
     """
     latest = 0
     count = 0
