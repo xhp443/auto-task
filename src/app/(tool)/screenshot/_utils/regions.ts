@@ -46,40 +46,6 @@ export function clampBox(box: RegionBox, width: number, height: number): RegionB
 }
 
 /**
- * 剪裁截图
- */
-export async function cropCapture(capture: Invoke.PickCapture, region: RegionBox): Promise<string> {
-  const box = clampBox(region, capture.width, capture.height)
-  const image = new Image()
-
-  image.src = capture.image
-  await image.decode()
-
-  const canvas = document.createElement('canvas')
-
-  canvas.width = box.width
-  canvas.height = box.height
-
-  const context = canvas.getContext('2d')
-
-  if (!context) {
-    throw new Error('无法创建画布')
-  }
-
-  context.drawImage(image, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height)
-
-  const blob = await new Promise<Blob | null>(resolve => {
-    canvas.toBlob(resolve, 'image/png')
-  })
-
-  if (!blob) {
-    throw new Error('无法生成截图图片')
-  }
-
-  return bytesToBase64(new Uint8Array(await blob.arrayBuffer()))
-}
-
-/**
  * 拖拽区域
  */
 export function dragBounds(start: Point, current: Point) {
@@ -221,16 +187,6 @@ export function serializeRegionConfig(regions: ScreenshotRegion[]) {
     null,
     2
   )
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte)
-  }
-
-  return btoa(binary)
 }
 
 function readNumber(value: unknown, index: number, label: string) {

@@ -24,7 +24,7 @@ interface PickStageProps {
 }
 
 /**
- * 截图画面与取点 / 框选 / 取色交互
+ * 截图画面与取点 / 框选 / 取色 / 识别文字交互
  */
 export function PickStage({ busy, capture, capturing, error, mode, notice, onPick }: PickStageProps) {
   const [readingColor, setReadingColor] = React.useState(false)
@@ -35,7 +35,7 @@ export function PickStage({ busy, capture, capturing, error, mode, notice, onPic
 
   const inactive = busy || readingColor
   const clickable = mode === 'point' || mode === 'color'
-  const draggable = mode === 'region'
+  const draggable = mode === 'region' || mode === 'ocr'
 
   const zoom = useImageZoom(capture, svgRef, { panDisabled: inactive })
 

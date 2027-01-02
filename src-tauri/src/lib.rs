@@ -2,6 +2,7 @@ mod db;
 mod draw;
 mod files;
 mod lsp;
+mod ocr;
 mod python_env;
 mod script;
 mod settings;
@@ -118,6 +119,7 @@ pub fn run() {
             files::save_file,
             files::write_base64_file,
             files::write_text_file,
+            ocr::ocr_image,
             script::script_new,
             script::script_reset,
             script::script_run,

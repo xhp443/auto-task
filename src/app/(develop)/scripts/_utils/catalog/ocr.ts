@@ -1,8 +1,19 @@
+import type { TextField } from '../../_components/fields/types'
 import type { FunctionCategory } from '../types'
 
 import { ScanTextIcon } from 'lucide-react'
 
 import { assignField, REGION_FIELD } from './_shared'
+
+const MATCH_FIELD: TextField = {
+  description: '支持正则表达式，忽略大小写',
+  key: 'match',
+  label: '匹配文字',
+  ocr: true,
+  placeholder: '例如：确定|取消',
+  required: true,
+  type: 'text'
+}
 
 /**
  * 文字识别
@@ -27,14 +38,7 @@ export const OCR_CATEGORY: FunctionCategory = {
       keywords: ['ocr', 'match', '文字', '匹配文本', '正则'],
       name: '文字匹配',
       fields: [
-        {
-          description: '支持正则表达式，忽略大小写',
-          key: 'match',
-          label: '匹配文字',
-          placeholder: '例如：确定|取消',
-          required: true,
-          type: 'text'
-        },
+        MATCH_FIELD,
         { default: 0.8, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
         { default: 'texts', key: 'assign', label: '保存到变量', required: true, type: 'text' }
@@ -47,14 +51,7 @@ export const OCR_CATEGORY: FunctionCategory = {
       keywords: ['wait_text', 'ocr', '文字', '等待', '正则'],
       name: '文字等待出现',
       fields: [
-        {
-          description: '支持正则表达式，忽略大小写',
-          key: 'match',
-          label: '匹配文字',
-          placeholder: '例如：确定|取消',
-          required: true,
-          type: 'text'
-        },
+        MATCH_FIELD,
         { default: 0.8, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
         { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },
@@ -68,14 +65,7 @@ export const OCR_CATEGORY: FunctionCategory = {
       keywords: ['wait_click_text', 'ocr', '文字', '等待', '点击', '正则'],
       name: '文字等待并点击',
       fields: [
-        {
-          description: '支持正则表达式，忽略大小写',
-          key: 'match',
-          label: '匹配文字',
-          placeholder: '例如：确定|取消',
-          required: true,
-          type: 'text'
-        },
+        MATCH_FIELD,
         { default: 0.8, key: 'threshold', label: '置信度', max: 1, min: 0, step: 0.01, type: 'number' },
         REGION_FIELD,
         { default: 10, description: '0 表示无限等待', key: 'timeOut', label: '超时时间', min: 0, step: 1, type: 'number', unit: '秒' },

@@ -17,7 +17,7 @@ export const KEYBOARD_CATEGORY: FunctionCategory = {
       keywords: ['input_text', 'type', 'text', '输入', '文本', '后台'],
       name: '输入文本',
       fields: [
-        { key: 'text', label: '文本内容', placeholder: '要输入的文字', required: true, type: 'text' },
+        { key: 'text', label: '文本内容', ocr: true, placeholder: '要输入的文字', required: true, type: 'text' },
         { default: 0.1, key: 'afterSleep', label: '输入后等待', min: 0, step: 0.1, type: 'number', unit: '秒' }
       ]
     },

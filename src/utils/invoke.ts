@@ -106,6 +106,13 @@ export function newTemplate(): Promise<Invoke.PreparedTemplate> {
 }
 
 /**
+ * 识别 base64 PNG 图片里的文字，按识别顺序返回文本
+ */
+export function ocrImage(image: string) {
+  return invoke<string[]>('ocr_image', { image })
+}
+
+/**
  * 把任务载入编辑器文件，返回编辑器要加载的内容与任务标题
  */
 export function openTask(id: number) {

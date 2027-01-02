@@ -20,7 +20,12 @@ export interface ColorField extends FieldBase<'color'> {
   /** 是否显示从画面 / 录屏取色的按钮 */
   pick?: boolean
   /** 从画面取色后同步修改其他字段，返回需要更新的字段值 */
-  onPick?: (result: Required<PickResult>, values: RecordValue) => Partial<RecordValue> | void
+  onPick?: (
+    result: PickResult & {
+      color: [number, number, number]
+    },
+    values: RecordValue
+  ) => Partial<RecordValue> | void
 }
 
 export interface FileField extends FieldBase<'file'> {
@@ -63,6 +68,7 @@ export interface ReginField extends FieldBase<'regin'> {
   /** 区域比例 (x, y, width, height) */
   default?: readonly [number, number, number, number]
 }
+
 export interface SelectField extends FieldBase<'select'> {
   default?: string
   placeholder?: string
@@ -77,6 +83,8 @@ export interface TextField extends FieldBase<'text'> {
   /** 是否显示清除输入的按钮，缺省显示 */
   clearable?: boolean
   default?: string
+  /** 是否显示从画面识别文字填入的按钮，缺省不显示 */
+  ocr?: boolean
   placeholder?: string
 }
 

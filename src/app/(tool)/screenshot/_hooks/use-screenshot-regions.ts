@@ -7,10 +7,11 @@ import { toast } from 'sonner'
 import { useShallow } from 'zustand/shallow'
 
 import { useLocalStore } from '@/store/local'
+import { cropCapture } from '@/utils/image'
 import { pickFile, pickFolder, readTextFile, saveFile, writeBase64File, writeTextFile } from '@/utils/invoke'
 import { isTauriRuntime } from '@/utils/tauri'
 
-import { clampBox, cropCapture, joinPath, parseRegionConfig, pngFileName, serializeRegionConfig } from '../_utils/regions'
+import { clampBox, joinPath, parseRegionConfig, pngFileName, serializeRegionConfig } from '../_utils/regions'
 
 /**
  * 截图区域的本地保存、编辑、导入导出与图片保存
