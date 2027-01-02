@@ -26,5 +26,6 @@
       "source.fixAll": "always",
       "source.organizeImports": "always"
     }
-  }
+  },
+  "python.analysis.exclude": ["./src-tauri/**"]
 }
